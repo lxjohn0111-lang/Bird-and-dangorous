@@ -13,6 +13,7 @@ export const G = {
   world: null, farm: null, birds: null, fx: null, player: null, combat: null,
   defenses: null, strikes: null, npcs: null, events: null, progress: null, director: null, hud: null, menus: null,
   quality: 'high',
+  interactables: [], extraTargets: [], slowmo: 0,
   tmpV: new THREE.Vector3(), tmpV2: new THREE.Vector3(),
 };
 export const rand = (a, b) => a + Math.random() * (b - a);

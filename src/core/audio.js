@@ -186,7 +186,7 @@ const music = {
   },
   schedule() {
     if (!ctx) return;
-    const spb = 60 / this.bpm / 2; // eighth notes
+    const spb = 60 / (this.mode === 'boss' ? 134 : this.bpm) / 2; // eighth notes
     while (this.nextT < ctx.currentTime + 0.25) {
       this.play(this.step, this.nextT, spb);
       this.nextT += spb;
@@ -225,10 +225,12 @@ const music = {
       tone(t, spb * 1.2, { type: 'square', f: 392 * Math.pow(2, pent[this.li] / 12), vol: 0.035, out, a: 0.004 });
     }
     // intensity layers (during waves): kick + snare + shaker
-    if (this.intensity > 0.3) {
-      if (beat === 0 || beat === 4) tone(t, 0.18, { type: 'sine', f: 120, f2: 45, vol: 0.3 * this.intensity, out });
-      if (beat === 2 || beat === 6) noise(t, 0.12, { type: 'bandpass', f: 1800, q: 0.7, vol: 0.15 * this.intensity, out });
-      if (beat % 2 === 1) noise(t, 0.03, { type: 'highpass', f: 8000, vol: 0.04 * this.intensity, out });
+    const inten = this.mode === 'boss' || this.mode === 'nuke' ? 1 : this.intensity;
+    if (inten > 0.3) {
+      if (beat === 0 || beat === 4) tone(t, 0.18, { type: 'sine', f: 120, f2: 45, vol: 0.3 * inten, out });
+      if (beat === 2 || beat === 6) noise(t, 0.12, { type: 'bandpass', f: 1800, q: 0.7, vol: 0.15 * inten, out });
+      if (beat % 2 === 1) noise(t, 0.03, { type: 'highpass', f: 8000, vol: 0.04 * inten, out });
+      if (this.mode === 'boss' && beat % 4 === 3) tone(t, spb, { type: 'sawtooth', f: root / 4, vol: 0.12, out });
     }
   },
 };
