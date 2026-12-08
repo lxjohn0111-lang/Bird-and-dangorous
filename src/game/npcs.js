@@ -68,7 +68,7 @@ export class NPCs {
     this.bubbles = [];
     this.npcs = {};
     const add = (key, x, z, r) => { const n = new NPC(key, new THREE.Vector3(x, 0, z), r); scene.add(n.root); this.npcs[key] = n; return n; };
-    this.dottie = add('dottie', 16.3, -8, -Math.PI / 2);
+    this.dottie = add('dottie', 14.2, -10.6, -Math.PI / 2 - 0.5);
     this.earl = add('earl', -9, -25, 0.5); this.earl.basePose = 'idle';
     this.mabel = add('mabel', -14.4, -2.2, Math.PI / 2);
     this.pip = add('pip', -21, 23, -0.6);
