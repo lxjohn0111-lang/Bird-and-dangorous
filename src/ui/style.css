@@ -432,3 +432,59 @@ body.touch .prompt { top: calc(50% + 46px); font-size: 15px; }
 
 /* soft lock (host refused pointer lock): hide the free cursor while playing */
 body.softlock, body.softlock * { cursor: none !important; }
+
+/* ------------------------------------------------------------------ tutorial coach + waypoint */
+.coach { display: none; position: relative; width: min(420px, 44vw); margin-top: 10px; padding: 9px 14px 9px 78px; background: linear-gradient(#fffbe6, #ffeaa0); color: var(--ink); border: 4px solid var(--ink); border-radius: 18px; box-shadow: var(--shadow), 0 0 0 4px rgba(255,210,63,0.45); font: 800 15px/1.35 var(--bf); text-align: left; text-shadow: none; }
+.coach.show { display: block; animation: coachIn 0.35s cubic-bezier(.3,1.6,.5,1); }
+.coach .cc-ic { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); width: 56px; height: 56px; border-radius: 50%; background: var(--sun); border: 3px solid var(--ink); box-shadow: 0 3px 0 rgba(43,26,16,0.35); display: grid; place-items: center; font: 30px/1 var(--bf); }
+.coach .cc-step { display: inline-block; font: 12px/1.4 var(--hf); color: #fff; background: var(--wood2); border-radius: 8px; padding: 0 7px; margin-right: 8px; letter-spacing: 0.5px; vertical-align: 3px; }
+.coach .cc-step:empty { display: none; }
+.coach .cc-title { font: 21px/1.15 var(--hf); letter-spacing: 0.3px; }
+.coach .cc-text { margin-top: 3px; }
+.coach .cc-text kbd, .coach .cc-hint kbd { font-size: 14px; }
+.coach .cc-checks:empty { display: none; }
+.coach .cc-checks span { display: inline-block; margin: 6px 6px 0 0; padding: 2px 10px; border-radius: 10px; background: rgba(43,26,16,0.12); font-size: 13px; transition: background 0.2s; }
+.coach .cc-checks span.ok { background: var(--grass); color: #fff; text-shadow: var(--stroke-s); }
+.coach .cc-prog { display: none; position: relative; margin-top: 6px; height: 18px; border-radius: 10px; background: rgba(43,26,16,0.15); border: 2px solid var(--ink); overflow: hidden; }
+.coach .cc-prog i { display: block; height: 100%; width: 0; background: repeating-linear-gradient(-45deg, var(--grass) 0 10px, var(--grass2) 10px 20px); transition: width 0.3s; }
+.coach .cc-prog span { position: absolute; inset: 0; text-align: center; font: 13px/14px var(--hf); color: #fff; text-shadow: var(--stroke-s); }
+.coach .cc-hint { display: none; margin-top: 6px; padding: 3px 10px; border-radius: 10px; background: #2a6db0; color: #fff; font-size: 14px; text-shadow: var(--stroke-s); }
+.coach .cc-hint.show { display: inline-block; }
+.coach .cc-foot { margin-top: 3px; font-size: 11px; opacity: 0.55; text-align: right; }
+.coach .cc-foot:empty { display: none; }
+.coach.done { background: linear-gradient(#efffe0, #b8f08a); }
+.coach.done .cc-ic { background: var(--grass); color: #fff; text-shadow: var(--stroke-s); }
+.coach.tip { background: linear-gradient(#eef8ff, #c4e8ff); width: min(380px, 40vw); }
+.coach.tip .cc-ic { background: var(--sky); width: 48px; height: 48px; font-size: 26px; }
+.coach.tip .cc-title { font-size: 18px; }
+.coach.tip .cc-step { background: #2a6db0; }
+@keyframes coachIn { from { transform: translateY(-14px) scale(0.92); opacity: 0; } }
+body.tutorial .objectives { display: none; }
+
+#waypoint { left: 0; top: 0; display: none; z-index: 2; color: var(--sun); will-change: transform; }
+#waypoint.show { display: block; }
+#waypoint.red { color: #ff5a4a; }
+#waypoint .wa { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; filter: drop-shadow(0 3px 0 rgba(0,0,0,0.3)); }
+#waypoint .wa svg { display: block; animation: wpnudge 0.7s ease-in-out infinite alternate; }
+#waypoint .wl { position: absolute; left: 0; top: 26px; transform: translateX(-50%); white-space: nowrap; background: rgba(43,26,16,0.82); color: #fff; border: 3px solid var(--ink); border-radius: 10px; padding: 1px 9px; font: 15px var(--hf); text-shadow: var(--stroke-s); }
+#waypoint.on .wa { display: none; }
+#waypoint.on .wl { top: -38px; }
+@keyframes wpnudge { to { transform: translateX(7px); } }
+
+.slot.tut-hl { background: rgba(255,210,63,0.55); box-shadow: inset 0 0 0 3px #fff, 0 0 0 4px var(--sun), 0 0 24px 8px rgba(255,210,63,0.85); animation: tuthl 0.9s ease-in-out infinite; z-index: 3; }
+.slot.tut-hl::after { content: attr(data-tip); position: absolute; left: 50%; bottom: calc(100% + 12px); transform: translateX(-50%); background: var(--sun); color: var(--ink); border: 3px solid var(--ink); border-radius: 10px; padding: 1px 9px; font: 15px var(--hf); white-space: nowrap; box-shadow: var(--shadow); }
+@keyframes tuthl { 50% { transform: translateY(-10px); } }
+
+.tut-menu { margin: 0 auto 8px; max-width: 640px; padding: 6px 14px; background: var(--sun); color: var(--ink); border: 3px solid var(--ink); border-radius: 12px; box-shadow: var(--shadow); font: 800 16px var(--bf); text-align: center; text-shadow: none; animation: tutpulse 1.3s ease-in-out infinite; }
+.tut-pulse { position: relative; z-index: 2; animation: tutbtn 0.8s ease-in-out infinite; box-shadow: 0 0 0 4px var(--sun), 0 0 22px 8px rgba(255,210,63,0.9) !important; }
+@keyframes tutbtn { 50% { transform: scale(1.05); } }
+
+body.touch .coach { width: min(400px, 52vw); padding: 6px 10px 6px 60px; font-size: 13px; border-width: 3px; }
+body.touch .coach .cc-ic { width: 42px; height: 42px; font-size: 22px; left: 8px; }
+body.touch .coach .cc-title { font-size: 16px; }
+body.touch .coach .cc-foot { display: none; }
+@media (max-height: 560px) {
+  .coach { width: min(400px, 52vw); padding: 6px 10px 6px 60px; font-size: 13px; margin-top: 6px; }
+  .coach .cc-ic { width: 42px; height: 42px; font-size: 22px; }
+  .coach .cc-title { font-size: 17px; }
+}

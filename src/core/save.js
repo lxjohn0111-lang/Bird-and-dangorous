@@ -7,7 +7,7 @@ const KEY = 'kaboomacres_save_v1';
 export function defaultState() {
   return {
     v: 1,
-    coins: 60, gems: 0, level: 1, xp: 0,
+    coins: 150, gems: 0, level: 1, xp: 0,
     day: 1, dayTime: 0,
     owned: { oldbetsy: true },
     loadout: ['oldbetsy', null],
@@ -15,7 +15,7 @@ export function defaultState() {
     strikes: {},
     defInv: { scarecrow: 1 },
     defPlaced: [],
-    seeds: { carrot: 6, radish: 4 },
+    seeds: { carrot: 10, radish: 6 },
     produce: {},
     plots: null,
     upgrades: {},
@@ -24,7 +24,7 @@ export function defaultState() {
     seedSel: 'carrot',
     truck: null,
     stats: { kills: 0, harvested: 0, earned: 0, days: 0, bestCombo: 0, bossKills: 0, shots: 0, thrown: 0, nukes: 0, planted: 0, sold: 0 },
-    tut: 0,
+    tut: 0, tutStep: 0, tutStepProg: 0, tutDone: false,
     challenges: null,
     rerolls: 0,
     settings: { sens: 1, vol: 0.8, music: 0.45, fov: 78, quality: 'auto', invertY: false },
@@ -38,6 +38,7 @@ export function loadState() {
     if (!raw) return defaultState();
     const s = JSON.parse(raw);
     const d = defaultState();
+    if (s.tutDone === undefined) s.tutDone = (s.tut || 0) >= 7;   // finished the old checklist tutorial
     for (const k in d) if (s[k] === undefined) s[k] = d[k];
     s.settings = Object.assign(d.settings, s.settings || {});
     s.stats = Object.assign(d.stats, s.stats || {});

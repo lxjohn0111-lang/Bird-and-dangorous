@@ -18,7 +18,8 @@ Everything is procedural: models, textures, sound effects and the soundtrack are
 - **17 random funny events**, including a UFO trying to abduct the cow, Grandma's pie delivery, a meteor shower, a chicken escape, a heatwave, rain, a supply drop and a market boom.
 - **Progression:**
   - XP and level-ups unlock bigger weapons.
-  - A 7-step tutorial gets you started.
+  - An interactive 10-step tutorial: the day clock waits while a coach card, a waypoint arrow and hotbar highlights walk you through harvesting, planting, watering, shooting, selling, placing a defense and shopping. Skip or replay it from the pause menu.
+  - For the first days, short tips point out thirsty or ripe crops, empty soil, a full basket, Gus's order and new gear you can afford.
   - Three new daily challenges every day.
   - Grandpa Gus's truck brings delivery orders.
   - 10 permanent farm upgrades.
@@ -31,6 +32,7 @@ Everything is procedural: models, textures, sound effects and the soundtrack are
   - midgame ads at natural breaks (overnight, at most every 3 minutes)
   - optional rewarded ads (double the day's coins, free perk reroll, care package, lucky wallet)
   - mute setting, and cloud save through the SDK data module with a localStorage fallback
+- **Gentle difficulty curve:** small early waves, crows that nibble slowly on the first days (full appetite by day 7), sturdy crops, generous crow hitboxes, 150 starting coins and longer delivery deadlines.
 - **Starts straight into gameplay** after loading. A single click locks the mouse. Menus appear only when the player pauses or uses a shop.
 - **Desktop and mobile.** Touch controls (virtual stick, look-drag, buttons), automatic quality detection and adaptive resolution.
 

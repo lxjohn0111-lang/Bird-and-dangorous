@@ -25,6 +25,7 @@ import { NPCs } from './game/npcs.js';
 import { Player } from './game/player.js';
 import { Director } from './game/director.js';
 import { HUD } from './ui/hud.js';
+import { Tutorial } from './game/tutorial.js';
 import { Menus } from './ui/menus.js';
 import { pumpIcons } from './ui/icons.js';
 import { isTouchDevice, initTouch } from './ui/touch.js';
@@ -95,6 +96,7 @@ async function boot() {
   await step(0.86, 'Polishing the arsenal...');
   G.hud = new HUD();
   G.menus = new Menus();
+  G.tutorial = new Tutorial(G.scene);
   G.hud.refreshHotbar(); G.hud.updateXP(); G.hud.refreshObjectives();
 
   // stations
@@ -206,6 +208,7 @@ function simulate(rdt) {
       G.fx.update(0, rdt);
     }
     G.world.update(rdt, G.player.pos);
+    G.tutorial.update(dt, rdt);
     G.hud.update(rdt);
   } catch (e) { console.error(e); }
   G.shake = Math.max(0, G.shake - rdt * 2.2);

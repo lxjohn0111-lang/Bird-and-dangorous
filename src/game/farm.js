@@ -103,7 +103,7 @@ export class Farm {
   }
   drainRate() {
     const s = G.state;
-    let r = 1 / 60;
+    let r = 1 / 85;
     r /= 1 + (s.perks.deeproots || 0) * 0.08;
     if (G.events && G.events.heat) r *= 2;
     return r;
@@ -112,7 +112,7 @@ export class Farm {
   plant(p, id, silent = false, growth = 0) {
     const c = CROP[id];
     p.crop = id; p.growth = growth; p.eaten = false; p.giant = false; p.golden = false;
-    p.maxHp = c.hp; p.hp = c.hp; p.stage = -1; p.targetedBy = 0;
+    p.maxHp = c.hp * 1.4; p.hp = p.maxHp; p.stage = -1; p.targetedBy = 0;
     if (!silent) {
       p.pop = 1;
       sfx.plant();
@@ -241,7 +241,7 @@ export class Farm {
           this.updateStage(p);
         }
         // regen a little when not being eaten
-        if (G.time - p.lastHit > 5) p.hp = Math.min(p.maxHp, p.hp + dt * p.maxHp * 0.02);
+        if (G.time - p.lastHit > 3.5) p.hp = Math.min(p.maxHp, p.hp + dt * p.maxHp * 0.035);
       }
       // mesh animation
       if (p.mesh.visible) {

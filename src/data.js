@@ -285,7 +285,7 @@ export const PERK = Object.fromEntries(PERKS.map(p => [p.id, p]));
 // LEVELS
 // ---------------------------------------------------------------------
 export const MAX_LEVEL = 60;
-export function xpForLevel(l) { return Math.round(60 * Math.pow(l, 1.35) + 40); }
+export function xpForLevel(l) { return Math.round(48 * Math.pow(l, 1.3) + 30); }
 
 // all items in one lookup, with a 'group'
 export const ITEMS = {};

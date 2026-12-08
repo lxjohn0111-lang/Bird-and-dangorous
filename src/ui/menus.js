@@ -39,6 +39,7 @@ export class Menus {
     G.paused = true; sdk.gameplayStop();
     if (input.locked) input.unlock();
     this.ctp.classList.remove('show');
+    if (G.tutorial) G.tutorial.decorateMenu(name, this.root);
     this.root.onclick = (e) => { const b = e.target.closest('[data-act]'); if (b) { sfx.click(); this.act(b.dataset.act, b.dataset); } };
     this.root.querySelectorAll('img[data-icon]').forEach(img => { const it = img.dataset.crop ? Object.assign({ kind: 'crop' }, CROP[img.dataset.icon]) : ITEMS[img.dataset.icon]; if (it) iconFor(it, (u) => { img.src = u; }); });
   }
@@ -52,7 +53,7 @@ export class Menus {
     else { G.paused = false; sdk.gameplayStart(); }
   }
   onLock(locked) {
-    if (locked) { if (!G.started) { G.started = true; G.hud.banner(`DAY ${G.state.day}`, 'day', 3, G.state.day === 1 ? 'Harvest your carrots and protect the farm!' : 'Welcome back, farmer!'); } this.ctp.classList.remove('show'); if (!this.cur) { G.paused = false; sdk.gameplayStart(); } if (input.soft && !this.softTip) { this.softTip = true; G.hud.toast('No mouse capture here: push the cursor to the edge to keep turning', 'sel'); } }
+    if (locked) { if (!G.started) { G.started = true; if (!(G.tutorial && G.tutorial.active)) G.hud.banner(`DAY ${G.state.day}`, 'day', 3, G.state.day === 1 ? 'Harvest your carrots and protect the farm!' : 'Welcome back, farmer!'); } this.ctp.classList.remove('show'); if (!this.cur) { G.paused = false; sdk.gameplayStart(); } if (input.soft && !this.softTip) { this.softTip = true; G.hud.toast('No mouse capture here: push the cursor to the edge to keep turning', 'sel'); } }
     else {
       sdk.gameplayStop();
       if (!this.cur && G.started) { this.pause(); }
@@ -88,6 +89,8 @@ export class Menus {
       case 'quality': s.settings.quality = d.v; G.applyQuality && G.applyQuality(); this.settings(); break;
       case 'invert': s.settings.invertY = !s.settings.invertY; this.settings(); break;
       case 'openshop': this.shop(); break;
+      case 'skiptut': G.tutorial.skip(); this.close(); break;
+      case 'replaytut': G.tutorial.replay(); this.close(); break;
       case 'openmarket': this.market(); break;
     }
   }
@@ -215,6 +218,7 @@ export class Menus {
   // ------------------------------------------------------------ MARKET
   market() {
     const s = G.state;
+    if (G.tutorial && G.tutorial.active) { if (G.tutorial.step && G.tutorial.step.id === 'market') this.marketTab = 'sell'; this.opening = 'market'; G.progress.track('market', 1); this.opening = null; }
     let body = '';
     if (this.marketTab === 'sell') {
       const rows = CROPS.filter(c => (s.produce[c.id] || 0) > 0).map(c => {
@@ -308,7 +312,7 @@ export class Menus {
   pause() {
     const s = G.state;
     this.show('pause', `<div class="nt">PAUSED</div><div class="nsub">Day ${s.day} · Level ${s.level} · ${fmt(s.stats.kills)} crows poofed</div>
-      <div class="pbtns"><button class="big buy" data-act="resume">▶ RESUME</button><button class="big" data-act="openshop">🔫 ARMORY</button><button class="big" data-act="openmarket">🛒 MARKET</button><button class="big" data-act="settings">⚙ SETTINGS</button><button class="big" data-act="help">❓ HOW TO PLAY</button><button class="big" data-act="stats">📊 STATS</button></div>`);
+      <div class="pbtns"><button class="big buy" data-act="resume">▶ RESUME</button><button class="big" data-act="openshop">🔫 ARMORY</button><button class="big" data-act="openmarket">🛒 MARKET</button><button class="big" data-act="settings">⚙ SETTINGS</button><button class="big" data-act="help">❓ HOW TO PLAY</button><button class="big" data-act="stats">📊 STATS</button>${G.tutorial && G.tutorial.active ? '<button class="big" data-act="skiptut">⏭ SKIP TUTORIAL</button>' : '<button class="big" data-act="replaytut">🎓 REPLAY TUTORIAL</button>'}</div>`);
   }
   settings() {
     const st = G.state.settings;
@@ -331,7 +335,7 @@ export class Menus {
     this.show('pause', `<div class="nt">RESET PROGRESS?</div><div class="nsub">This wipes your farm, coins, guns and levels. Forever. The crows would love that.</div><div class="btns row"><button class="big" data-act="settings">NO, KEEP MY FARM</button><button class="big danger" data-act="reset" data-sure="1">YES, RESET</button></div>`);
   }
   help() {
-    this.show('pause', `<div class="nt">HOW TO PLAY</div><div class="helpgrid">
+    this.show('pause', `<div class="nt">HOW TO PLAY</div><div class="nsub">New here? Use 🎓 REPLAY TUTORIAL in the pause menu for a guided tour.</div><div class="helpgrid">
       <div><b>🌱 Farm</b><span>Plant seeds [4], water them [3] and harvest ripe crops [E]. Thirsty crops stop growing — refill your can at the pump.</span></div>
       <div><b>🐦 Defend</b><span>Crows swoop in to eat your crops in waves. Poof them with guns [1][2], explosives [5]/[G] and air support [6].</span></div>
       <div><b>🏗️ Build</b><span>Buy defenses at the Armory and place them with [7]. Scarecrows scare, sprinklers water, turrets shoot. [X] picks them up.</span></div>

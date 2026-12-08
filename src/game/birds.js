@@ -15,6 +15,8 @@ const FEATHER = { crow: '#2a2d3a', pigeon: '#9aa4b4', fatcrow: '#2a2d3a', magpie
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(0, 0, 0, 'YXZ'), _s = new THREE.Vector3(), _v = new THREE.Vector3(), _v2 = new THREE.Vector3();
 
 let uid = 1;
+// early days are gentle: crows nibble slowly and ramp up to full appetite by day 7
+export const peckMult = (day) => clamp(0.3 + (day - 1) * 0.12, 0.3, 1);
 class Bird {
   constructor(type) {
     this.id = uid++;
@@ -24,7 +26,7 @@ class Bird {
     this.state = 'approach'; this.t = 0; this.stateT = 0;
     this.flapPh = Math.random() * 6; this.flapAmp = 0.8; this.fold = 0; this.peck = 0; this.glow = 0;
     this.scale = this.def.size * BSCALE * rand(0.92, 1.08);
-    const hpMul = 1 + Math.max(0, (G.state.day - 1)) * 0.06;
+    const hpMul = 1 + Math.max(0, (G.state.day - 1)) * 0.04;
     this.maxHp = this.def.hp * (type === 'boss' ? 1 + G.state.day * 0.08 : hpMul); this.hp = this.maxHp;
     this.speed = this.def.speed * rand(0.9, 1.1);
     this.target = null; this.off = new THREE.Vector3(rand(-8, 8), rand(-3, 3), rand(-8, 8));
@@ -80,7 +82,7 @@ export class Birds {
     const hits = [];
     for (const b of this.list) {
       if (!b.alive || b.state === 'held') continue;
-      const r = b.radius * (b.boss ? 0.9 : 1.15) + extra;
+      const r = b.radius * (b.boss ? 0.95 : 1.45) + extra;   // generous hitboxes: crows are small and fast
       _v.subVectors(b.pos, origin);
       const t = _v.dot(dir);
       if (t < 0 || t > maxDist + r) continue;
@@ -300,7 +302,7 @@ export class Birds {
           const pk = Math.max(0, Math.sin(b.t * 9 + b.id));
           b.peck = pk * pk;
           // pecking damage
-          const mult = ((G.events && G.events.birdRage) || 1) * (G.state.day === 1 ? 0.55 : G.state.day === 2 ? 0.78 : 1);
+          const mult = ((G.events && G.events.birdRage) || 1) * peckMult(G.state.day) * (b.tutorial ? 0.35 : 1);
           b.lastCrop = p.crop;
           if (farm.damage(p, b.def.peck * dt * mult)) b.ateIt = true;
           if (Math.random() < dt * 0.8) G.fx.chunk.spawn({ x: p.x + rand(-0.2, 0.2), y: 0.3, z: p.z + rand(-0.2, 0.2), vx: rand(-1, 1), vy: rand(1.5, 3), vz: rand(-1, 1), g: 10, life: 0.8, s0: 0.04, curve: 2, r: 0.4, gg: 0.75, b: 0.25 });

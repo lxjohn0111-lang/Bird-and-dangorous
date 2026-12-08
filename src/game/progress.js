@@ -7,15 +7,6 @@ import { sfx } from '../core/audio.js';
 import { sdk } from '../core/sdk.js';
 import { saveState } from '../core/save.js';
 
-export const TUTORIAL = [
-  { text: 'Harvest the ripe carrots — look at one and press [E]', stat: 'harvest', n: 3, reward: 20 },
-  { text: 'Crows! Shoot them before they eat your crops [LMB]', stat: 'kill', n: 5, reward: 30 },
-  { text: 'Plant seeds: press [4], then click the empty soil', stat: 'plant', n: 3, reward: 20 },
-  { text: 'Water thirsty crops: press [3] and hold [LMB] (refill at the pump)', stat: 'water', n: 2, reward: 20 },
-  { text: 'Sell your harvest at Dottie\'s Market 🛒', stat: 'sell', n: 1, reward: 30 },
-  { text: 'Visit the Armory and buy something new 🔫', stat: 'buy', n: 1, reward: 40 },
-  { text: 'Place your scarecrow: press [7] and click', stat: 'place', n: 1, reward: 40 },
-];
 const CHALLENGES = [
   { id: 'kill', text: 'Poof {n} crows', stat: 'kill', n: (d) => 25 + d * 6, coins: 2, gems: 1 },
   { id: 'harvest', text: 'Harvest {n} crops', stat: 'harvest', n: (d) => 10 + d * 2, coins: 4, gems: 1 },
@@ -40,7 +31,6 @@ export class Progress {
     this.combo = 0; this.comboT = 0; this.comboCoins = 0; this.lastCall = 0;
     this.today = { kills: 0, harvested: 0, coins: 0, bestCombo: 0, lost: 0, stolen: 0, delivered: 0 };
     if (!s.challenges) this.newChallenges();
-    this.tutProg = s.tutProg || 0;
   }
 
   // ------------------------------------------------------------ currency
@@ -153,20 +143,7 @@ export class Progress {
   // ------------------------------------------------------------ tracking
   track(stat, n = 1) {
     const s = G.state;
-    // tutorial
-    if (s.tut < TUTORIAL.length) {
-      const t = TUTORIAL[s.tut];
-      if (t.stat === stat) {
-        this.tutProg += n; s.tutProg = this.tutProg;
-        if (this.tutProg >= t.n) {
-          s.tut++; this.tutProg = 0; s.tutProg = 0;
-          this.addCoins(t.reward); sfx.buy();
-          G.hud && G.hud.toast(`✔ ${t.text.split(' — ')[0].split(':')[0]}  +${t.reward} coins`, 'ok');
-          if (s.tut >= TUTORIAL.length) { G.hud.banner('TUTORIAL COMPLETE! THE FARM IS YOURS.', 'gold', 3); this.addGems(2); }
-        }
-        G.hud && G.hud.refreshObjectives();
-      }
-    }
+    G.tutorial && G.tutorial.track(stat, n);
     for (const c of s.challenges || []) {
       if (c.done || c.stat !== stat || c.max) continue;
       c.prog = Math.min(c.n, c.prog + n);
@@ -208,11 +185,11 @@ export class Progress {
     pool.sort((a, b) => (s.seeds[b.id] || 0) - (s.seeds[a.id] || 0));
     for (let i = 0; i < kinds; i++) {
       const c = pool[i]; if (!c) break;
-      const base = Math.max(3, Math.round((6 + d * 2.2) * 8 / Math.max(6, c.sell) / kinds * 3));
+      const base = Math.max(3, Math.round((5 + d * 1.7) * 8 / Math.max(6, c.sell) / kinds * 3));
       items[c.id] = clamp(base, 3, 60);
     }
     let value = 0; for (const id in items) value += CROP[id].sell * items[id];
-    s.truck = { items, delivered: {}, days: d < 3 ? 2 : 3, reward: Math.round(value * 2.2 + 50 * d), gems: d >= 3 ? 2 : 1, xp: Math.round(40 + value * 0.3) };
+    s.truck = { items, delivered: {}, days: d < 3 ? 3 : 4, reward: Math.round(value * 2.2 + 50 * d), gems: d >= 3 ? 2 : 1, xp: Math.round(40 + value * 0.3) };
     G.hud && G.hud.refreshObjectives();
   }
   orderProgress() {

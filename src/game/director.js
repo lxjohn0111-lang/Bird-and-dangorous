@@ -17,7 +17,7 @@ export class Director {
   setupDay(load = false) {
     const s = G.state; const d = s.day;
     const n = d < 8 ? 3 : 4;
-    const times = d === 1 ? [0.09, 0.4, 0.7] : n === 3 ? [0.035, 0.36, 0.68] : [0.03, 0.27, 0.51, 0.75];
+    const times = d === 1 ? [0.12, 0.42, 0.72] : n === 3 ? [0.035, 0.36, 0.68] : [0.03, 0.27, 0.51, 0.75];
     this.waves = times.map((t, i) => ({ t, i, done: this.frac > t + 0.01 }));
     this.waveCount = n;
     this.boss = d % 5 === 0;
@@ -25,7 +25,7 @@ export class Director {
     if (load) G.events.schedule = G.events.schedule.filter(e => e.t > this.frac);
     this.waveIdx = this.waves.filter(w => w.done).length;
   }
-  waveSize(i) { const d = G.state.day; if (d === 1) return [4, 7, 10][i] || 8; return Math.min(95, Math.round(3 + d * 2.6 + i * 2.5 + (d === 1 ? (i === 0 ? 1 : 0) : 2))); }
+  waveSize(i) { const d = G.state.day; if (d === 1) return [3, 5, 7][i] || 6; if (d === 2) return [5, 7, 9][i] || 8; return Math.min(80, Math.round(2 + d * 2 + i * 2)); }
   startWave(w) {
     const s = G.state; const d = s.day;
     w.done = true; this.waveIdx = w.i + 1;
@@ -50,7 +50,10 @@ export class Director {
   }
   update(dt) {
     const s = G.state;
-    if (this.phase === 'day') {
+    if (this.phase === 'day' && G.tutorial && G.tutorial.active) {
+      // the day clock waits until the tutorial is done
+      G.world.setTimeOfDay(this.frac, 0);
+    } else if (this.phase === 'day') {
       s.dayTime += dt;
       const f = this.frac;
       G.world.setTimeOfDay(f, G.events.weather);
@@ -59,8 +62,8 @@ export class Director {
       if (this.waveIdx >= 1 && f < 0.95) {
         this.trickleT -= dt;
         if (this.trickleT < 0) {
-          this.trickleT = Math.max(2.5, rand(5, 9) - s.day * 0.25);
-          const k = s.day < 3 ? 1 : randi(1, 2 + Math.floor(s.day / 6));
+          this.trickleT = Math.max(4, rand(8, 13) - s.day * 0.3);
+          const k = s.day < 4 ? 1 : randi(1, 1 + Math.floor(s.day / 6));
           const a = rand(0, 6.28);
           for (let i = 0; i < k; i++) G.birds.spawn(G.birds.pickType(s.day), { angle: a + rand(-0.3, 0.3) });
         }
