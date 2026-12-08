@@ -51,7 +51,8 @@ function render(item) {
 export function iconFor(item, cb) {
   const key = (item.kind === 'crop' ? 'c_' : 'i_') + item.id;
   if (cache.has(key)) { cb(cache.get(key)); return; }
-  if (!waiting.has(key)) { waiting.set(key, []); queue.push({ key, item }); }
+  if (!waiting.has(key)) { waiting.set(key, []); queue.unshift({ key, item }); }
+  else { const i = queue.findIndex(q => q.key === key); if (i > 0) queue.unshift(queue.splice(i, 1)[0]); }
   waiting.get(key).push(cb);
 }
 export function pumpIcons(maxMs = 6) {

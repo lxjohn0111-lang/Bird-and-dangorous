@@ -23,9 +23,10 @@ export class Menus {
       <div class="ctp-keys"><span><kbd>WASD</kbd> move</span><span><kbd>SHIFT</kbd> sprint</span><span><kbd>SPACE</kbd> jump</span><span><kbd>Q</kbd> dash</span><span><kbd>LMB</kbd> shoot/use</span><span><kbd>RMB</kbd> aim</span><span><kbd>E</kbd> interact/grab</span><span><kbd>R</kbd> reload/cycle</span><span><kbd>1-7</kbd> tools</span><span><kbd>G</kbd> quick throw</span><span><kbd>B</kbd> shop</span><span><kbd>ESC</kbd> pause</span></div></div>`;
     this.ctp.onclick = () => { audio.unlock(); input.lock(); };
     input.onLockChange = (locked) => this.onLock(locked);
+    input.onLockError = () => { sdk.gameplayStop(); if (!this.cur) { G.paused = true; this.ctp.classList.add('show'); } };
     window.addEventListener('keydown', (e) => {
       if (!this.cur) return;
-      if (e.code === 'Escape' || ((e.code === 'KeyB' || e.code === 'Tab') && this.cur === 'shop') || (e.code === 'KeyE' && (this.cur === 'shop' || this.cur === 'market' || this.cur === 'order') && this.openedAt && performance.now() - this.openedAt > 300)) { if (this.closable) this.close(); }
+      if (e.code === 'Escape' || ((e.code === 'KeyB' || e.code === 'Tab') && this.cur === 'shop') || (e.code === 'KeyE' && (this.cur === 'shop' || this.cur === 'market' || this.cur === 'order') && this.openedAt && performance.now() - this.openedAt > 300)) { if (this.closable) this.close(e.code !== 'Escape'); }
     });
   }
 
@@ -42,6 +43,7 @@ export class Menus {
     this.root.querySelectorAll('img[data-icon]').forEach(img => { const it = img.dataset.crop ? Object.assign({ kind: 'crop' }, CROP[img.dataset.icon]) : ITEMS[img.dataset.icon]; if (it) iconFor(it, (u) => { img.src = u; }); });
   }
   close(lock = true) {
+    input.pressed.clear();
     this.cur = null; this.root.classList.remove('show'); this.root.innerHTML = '';
     G.hud.refreshHotbar(); G.hud.refreshObjectives(); G.hud.bumpCoins();
     saveState(G.state);
@@ -50,7 +52,7 @@ export class Menus {
     else { G.paused = false; sdk.gameplayStart(); }
   }
   onLock(locked) {
-    if (locked) { this.ctp.classList.remove('show'); if (!this.cur) { G.paused = false; sdk.gameplayStart(); } }
+    if (locked) { if (!G.started) { G.started = true; G.hud.banner(`DAY ${G.state.day}`, 'day', 3, G.state.day === 1 ? 'Harvest your carrots and protect the farm!' : 'Welcome back, farmer!'); } this.ctp.classList.remove('show'); if (!this.cur) { G.paused = false; sdk.gameplayStart(); } }
     else {
       sdk.gameplayStop();
       if (!this.cur && G.started) { this.pause(); }

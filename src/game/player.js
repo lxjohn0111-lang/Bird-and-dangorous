@@ -12,9 +12,9 @@ import { Builder, cyl, rbox, sphere } from '../models/geo.js';
 export const SLOTS = ['gunA', 'gunB', 'can', 'seeds', 'throw', 'radio', 'build'];
 const SLEEVE = '#d8423a';
 const HOLD = {
-  pistol: [0.16, -0.165, -0.36], revolver: [0.16, -0.165, -0.36], smg: [0.15, -0.17, -0.33], rifle: [0.14, -0.165, -0.3], bullpup: [0.14, -0.16, -0.36], lever: [0.14, -0.165, -0.3],
-  sniper: [0.14, -0.165, -0.28], shotgun: [0.14, -0.17, -0.3], lmg: [0.16, -0.2, -0.28], minigun: [0.17, -0.22, -0.26], launcher: [0.17, -0.19, -0.24], flamer: [0.16, -0.2, -0.3],
-  ray: [0.15, -0.17, -0.32], banjo: [0.12, -0.2, -0.36],
+  pistol: [0.2, -0.16, -0.48], revolver: [0.2, -0.16, -0.48], smg: [0.19, -0.175, -0.51], rifle: [0.18, -0.17, -0.48], bullpup: [0.18, -0.165, -0.54], lever: [0.18, -0.17, -0.48],
+  sniper: [0.18, -0.17, -0.46], shotgun: [0.18, -0.175, -0.48], lmg: [0.2, -0.205, -0.46], minigun: [0.21, -0.225, -0.44], launcher: [0.21, -0.195, -0.42], flamer: [0.2, -0.205, -0.48],
+  ray: [0.19, -0.175, -0.5], banjo: [0.16, -0.195, -0.48],
 };
 const RECOIL = { Pistol: 1, Revolver: 1.6, SMG: 0.55, Rifle: 0.7, Marksman: 1.3, Sniper: 2.4, Shotgun: 2.2, LMG: 0.7, Minigun: 0.25, Launcher: 2.2, Flamethrower: 0.05, Energy: 0.4, Novelty: 1.2 };
 const _v = new THREE.Vector3(), _v2 = new THREE.Vector3(), _e = new THREE.Euler(0, 0, 0, 'YXZ');
@@ -29,9 +29,9 @@ function hammerModel() {
 
 export class Player {
   constructor() {
-    this.pos = new THREE.Vector3(0, 0, 15.5);
+    this.pos = new THREE.Vector3(0, 0, 10.3);
     this.vel = new THREE.Vector3();
-    this.yaw = 0; this.pitch = -0.12;
+    this.yaw = 0; this.pitch = -0.32;
     this.onGround = true; this.eye = 1.62;
     this.stamina = 100; this.staminaT = 0;
     this.dashCharges = 2; this.dashT = 0; this.dashing = 0;
@@ -94,26 +94,26 @@ export class Player {
     } else if (slot === 2) {
       const c = buildWateringCan(); c.position.set(0, -0.2, 0); g.add(c);
       const R = this.armR.clone(); R.position.set(0, 0.0, 0.02); R.rotation.set(0, 0, -Math.PI / 2); g.add(R);
-      info.hold = [0.22, -0.2, -0.42]; info.type = 'can'; info.muzzle.set(0, 0.07, -0.55);
+      info.hold = [0.23, -0.16, -0.5]; info.type = 'can'; info.muzzle.set(0, 0.07, -0.55);
       this.canModel = c;
     } else if (slot === 3) {
       const id = s.seedSel || 'carrot';
       const b = buildSeedBag(CROP[id] ? CROP[id].color : '#ff8a2a'); b.position.set(0, -0.08, 0); g.add(b);
       const R = this.armR.clone(); R.position.set(0.03, -0.02, 0.05); g.add(R);
-      info.hold = [0.2, -0.2, -0.38]; info.type = 'seeds';
+      info.hold = [0.21, -0.16, -0.46]; info.type = 'seeds';
     } else if (slot === 4) {
       const id = this.selThrow();
       if (id) { const m = buildGadget(ITEMS[id]); m.position.set(0, 0.04, -0.02); g.add(m); }
       const R = this.armR.clone(); g.add(R);
-      info.hold = [0.2, -0.2, -0.36]; info.type = 'throw';
+      info.hold = [0.21, -0.16, -0.44]; info.type = 'throw';
     } else if (slot === 5) {
       const m = buildGadget({ m: { t: 'radio', body: '#5d6b3a' } }); m.position.set(0, 0.0, 0); g.add(m);
       const R = this.armR.clone(); g.add(R);
-      info.hold = [0.19, -0.19, -0.36]; info.type = 'radio';
+      info.hold = [0.2, -0.15, -0.44]; info.type = 'radio';
     } else if (slot === 6) {
       const m = hammerModel(); g.add(m);
       const R = this.armR.clone(); g.add(R);
-      info.hold = [0.2, -0.2, -0.38]; info.type = 'build';
+      info.hold = [0.21, -0.16, -0.46]; info.type = 'build';
     }
     return { g, info };
   }
@@ -163,7 +163,7 @@ export class Player {
     this.bobAmt += (moving - this.bobAmt) * Math.min(1, dt * 8);
     this.land = Math.max(0, this.land - dt * 4);
     const bobY = Math.abs(Math.sin(this.bob)) * 0.05 * this.bobAmt - this.land * 0.15;
-    cam.position.set(this.pos.x, this.pos.y + this.eye + bobY, this.pos.z);
+    if (G.mode === 'fp') cam.position.set(this.pos.x, this.pos.y + this.eye + bobY, this.pos.z);
     const sh = G.shake;
     this.camKick += (0 - this.camKick) * Math.min(1, dt * 10);
     _e.set(this.pitch + this.camKick + (Math.random() - 0.5) * sh * 0.04, this.yaw + (Math.random() - 0.5) * sh * 0.04, Math.sin(this.bob * 0.5) * 0.004 * this.bobAmt + (Math.random() - 0.5) * sh * 0.02, 'YXZ');
@@ -499,7 +499,8 @@ export class Player {
     const th = this.vmThrow > 0 ? Math.sin((1 - this.vmThrow / 0.35) * Math.PI) : 0;
     z -= this.vmPunch * 0.15 + th * 0.2; y += th * 0.1;
     this.vmHold.position.set(x, y, z);
-    this.vmHold.rotation.set(this.recoil * 0.12 + rl * 0.5 - th * 0.8 + (this.sprinting ? -0.15 : 0), -this.sway.x * 0.5 + (this.sprinting ? 0.35 : 0), rl * 0.6 + bx * 0.6);
+    const toe = (info.type === 'gun' ? 0.085 : 0.12) * (1 - adsK);
+    this.vmHold.rotation.set(this.recoil * 0.12 + rl * 0.5 - th * 0.8 + (this.sprinting ? -0.15 : 0) + 0.03 * (1 - adsK), toe - this.sway.x * 0.5 + (this.sprinting ? 0.35 : 0), rl * 0.6 + bx * 0.6 - 0.05 * (1 - adsK));
     if (this.flash) { this.flashT = (this.flashT || 0) - dt; this.flash.visible = this.flashT > 0; if (this.flash.visible) { this.flash.rotation.z = Math.random() * 6; this.flash.scale.setScalar(rand(0.8, 1.4)); } }
     if (this.held) { this.vmHold.position.y -= 0.25; }
     // match viewmodel light to the sun

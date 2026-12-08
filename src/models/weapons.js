@@ -428,7 +428,7 @@ export function buildFPArm(side = 1, sleeve = '#3a8ad0', pose = 'grip') {
   }
   // wrist + forearm with sleeve, going back toward the camera
   const wrist = pose === 'grip' ? [s * 0.045, -0.05, 0.06] : [s * 0.005, -0.06, 0.06];
-  const elbow = [wrist[0] + s * 0.1, wrist[1] - 0.22, wrist[2] + 0.42];
+  const elbow = [wrist[0] + s * 0.17, wrist[1] - 0.16, wrist[2] + 0.44];
   b.add(tube([wrist, [wrist[0] + s * 0.03, wrist[1] - 0.06, wrist[2] + 0.1], elbow], [0.045, 0.05, 0.065], 12), (p) => {
     const d = dist([p.x, p.y, p.z], wrist);
     return d < 0.1 ? skin : C(sleeve);

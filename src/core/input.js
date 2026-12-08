@@ -7,7 +7,11 @@ export const input = {
   canvas: null,
   touch: false,
   touchMove: { x: 0, y: 0 },
+  touchLook: { x: 0, y: 0 },
+  touchSprint: false, touchJump: false, touchDash: false,
+  touchFire: false, touchFirePressed: false, touchAim: false,
   onLockChange: null,
+  onLockError: null,
   enabled: true,
 
   init(canvas) {
@@ -43,7 +47,7 @@ export const input = {
       if (!this.locked) { this.mouse.left = false; this.mouse.right = false; }
       if (this.onLockChange) this.onLockChange(this.locked);
     });
-    document.addEventListener('pointerlockerror', () => { this.locked = false; if (this.onLockChange) this.onLockChange(false); });
+    document.addEventListener('pointerlockerror', () => { this.locked = false; if (this.onLockError) this.onLockError(); else if (this.onLockChange) this.onLockChange(false); });
   },
   lock() {
     if (this.touch) { this.locked = true; if (this.onLockChange) this.onLockChange(true); return; }

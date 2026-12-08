@@ -41,11 +41,11 @@ export class Director {
     G.hud.banner(`WAVE ${w.i + 1}/${this.waveCount}`, 'wave', 2.4, `${n} crows incoming!`);
     sfx.caw(0.9, 0.5); setTimeout(() => sfx.caw(1.1, 0.4), 180);
     if (this.boss && last) {
-      setTimeout(() => {
+      G.combat.later(4, () => {
         G.birds.spawn('boss', { pos: new THREE.Vector3(0, 40, -110) });
         G.hud.banner('BOSS: BARON VON BEAK', 'boss', 3, 'The tyrant of the skies has arrived!');
         sfx.bossRoar(); setMusicMode('boss');
-      }, 4000);
+      });
     }
   }
   update(dt) {

@@ -170,11 +170,11 @@ export class Strikes {
     if (Math.random() < dt * 8) sfx.rotor();
     // camera at the right-hand door looking inward
     h.m.updateMatrixWorld();
-    const doorPos = new THREE.Vector3(-1.5, 0.3, 0.3).applyMatrix4(h.m.matrixWorld);
+    const doorPos = new THREE.Vector3(-1.85, 0.35, 0.5).applyMatrix4(h.m.matrixWorld);
     cam.position.copy(doorPos);
     h.yaw -= input.mouse.dx * 0.002 * (G.state.settings.sens || 1); h.pitch = clamp(h.pitch - input.mouse.dy * 0.002 * (G.state.settings.sens || 1), -1.45, 0.4);
     if (input.touch) { h.yaw -= input.touchLook.x * 0.005; h.pitch = clamp(h.pitch - input.touchLook.y * 0.005, -1.45, 0.4); input.touchLook.x = input.touchLook.y = 0; }
-    const baseYaw = Math.atan2(-pos.x, -pos.z);
+    const baseYaw = Math.atan2(pos.x, pos.z); // look inward at the farm
     _e.set(h.pitch, baseYaw + h.yaw, 0, 'YXZ'); cam.quaternion.setFromEuler(_e);
     if (Math.abs(cam.fov - 70) > 0.1) { cam.fov = 70; cam.updateProjectionMatrix(); }
     cam.updateMatrixWorld();
@@ -203,17 +203,19 @@ export class Strikes {
 
   // ------------------------------------------------------------ nuke
   startNuke(it) {
-    this.nuking = { it, t: 0, phase: 0 };
+    const f = new THREE.Vector3(-Math.sin(G.player.yaw), 0, -Math.cos(G.player.yaw));
+    const gz = G.player.pos.clone().setY(0).addScaledVector(f, 55); if (gz.length() > 62) gz.setLength(62);
+    this.nuking = { it, t: 0, phase: 0, gz };
     sfx.siren(); setMusicMode('nuke');
     G.hud.banner(it.mega ? 'CORN-UCOPIA DOOMSDAY INBOUND!!!' : 'POPCORN NUKE INBOUND!', 'nuke', 3.5);
-    const plane = planeModel('bomber'); plane.position.set(-200, 90, 0); plane.rotation.y = Math.PI / 2; this.scene.add(plane);
+    const plane = planeModel('bomber'); plane.position.set(gz.x - 200, 90, gz.z); plane.rotation.y = Math.PI / 2; this.scene.add(plane);
     this.nuking.plane = plane;
   }
   updateNuke(dt) {
     const n = this.nuking; n.t += dt;
     const pl = n.plane;
     if (pl) { pl.position.x += 80 * dt; pl.userData.prop.rotation.z += dt * 40; if (pl.position.x > 260) { this.scene.remove(pl); n.plane = null; } }
-    if (n.phase === 0 && n.plane && n.plane.position.x > -5) {
+    if (n.phase === 0 && n.plane && n.plane.position.x > n.gz.x - 5) {
       n.phase = 1;
       const bb = new Builder();
       bb.add(sphere(1.2, 16, 12), '#f2c23a', { s: [1, 1, 1.8], r: [RX, 0, 0] });
@@ -221,11 +223,11 @@ export class Strikes {
       bb.add(torus(1.1, 0.1, 6, 20), '#ff4f86', { r: [RX, 0, 0] });
       const chute = new Builder(); chute.add(sphere(3.5, 18, 8), (p) => new THREE.Color(Math.sin(Math.atan2(p.z, p.x) * 4) > 0 ? '#ff4f4f' : '#ffffff'), { p: [0, 7, 0], s: [1, 0.55, 1] });
       const bomb = new THREE.Group(); bomb.add(new THREE.Mesh(bb.build(), MAT.toon)); const c = new THREE.Mesh(chute.build(), MAT.toonDS); bomb.add(c);
-      bomb.position.set(0, 85, 0); this.scene.add(bomb); n.bomb = bomb;
+      bomb.position.set(n.gz.x, 85, n.gz.z); this.scene.add(bomb); n.bomb = bomb;
     }
     if (n.phase === 1) {
       n.bomb.position.y -= dt * 22; n.bomb.rotation.y += dt;
-      if (n.bomb.position.y < 6) { this.scene.remove(n.bomb); n.phase = 2; n.t2 = 0; this.detonateNuke(n.it); }
+      if (n.bomb.position.y < 6) { this.scene.remove(n.bomb); n.phase = 2; n.t2 = 0; this.detonateNuke(n.it, n.gz); }
     }
     if (n.phase === 2) {
       n.t2 += dt;
@@ -234,17 +236,17 @@ export class Strikes {
         for (let k = 0; k < 6; k++) {
           const h = n.t2 * 14; const cap = Math.random() < 0.5;
           const a = rand(0, 6.28), r = cap ? rand(4, 14) * Math.min(1, n.t2) : rand(0, 4);
-          G.fx.smoke.spawn({ x: Math.cos(a) * r, y: cap ? h + rand(-3, 3) : rand(0, h), z: Math.sin(a) * r, vx: Math.cos(a) * 2, vy: rand(2, 6), vz: Math.sin(a) * 2, drag: 1, life: rand(2, 3.5), s0: 1, s1: rand(3, 6), curve: 1, r: 1, gg: rand(0.9, 0.98), b: rand(0.7, 0.86), ground: false });
+          G.fx.smoke.spawn({ x: n.gz.x + Math.cos(a) * r, y: cap ? h + rand(-3, 3) : rand(0, h), z: n.gz.z + Math.sin(a) * r, vx: Math.cos(a) * 2, vy: rand(2, 6), vz: Math.sin(a) * 2, drag: 1, life: rand(2, 3.5), s0: 1, s1: rand(3, 6), curve: 1, r: 1, gg: rand(0.9, 0.98), b: rand(0.7, 0.86), ground: false });
         }
-        if (Math.random() < dt * 20) G.fx.popcorn(new THREE.Vector3(rand(-6, 6), n.t2 * 12, rand(-6, 6)), 6, 1.5);
+        if (Math.random() < dt * 20) G.fx.popcorn(new THREE.Vector3(n.gz.x + rand(-6, 6), n.t2 * 12, n.gz.z + rand(-6, 6)), 6, 1.5);
       }
       if (n.t2 > 5) { this.nuking = null; setMusicMode('day'); }
     }
   }
-  detonateNuke(it) {
+  detonateNuke(it, gz = new THREE.Vector3()) {
     const flash = document.getElementById('flash'); flash.classList.remove('on'); void flash.offsetWidth; flash.classList.add('on');
-    G.fx.explosion(new THREE.Vector3(0, 6, 0), 30, 'nuke');
-    for (let i = 0; i < 3; i++) G.fx.ring(new THREE.Vector3(0, 0.3, 0), 60 + i * 30, '#fff6d8', 1.2 + i * 0.4);
+    G.fx.explosion(gz.clone().setY(6), 30, 'nuke');
+    for (let i = 0; i < 3; i++) G.fx.ring(gz.clone().setY(0.3), 60 + i * 30, '#fff6d8', 1.2 + i * 0.4);
     sfx.explosion(4); sfx.explosion(3);
     G.shake = 2;
     G.slowmo = 2.2;
@@ -253,7 +255,7 @@ export class Strikes {
     for (const b of G.birds.list) {
       if (!b.alive || b.state === 'dead') continue;
       const bb = b; const delay = 0.05 + (i++ % 40) * 0.03;
-      G.combat.later(delay, () => { if (bb.alive && bb.state !== 'dead') G.birds.damage(bb, 999999, { explosive: true, src: 'nuke', style: 'popcorn', knock: new THREE.Vector3(rand(-4, 4), 8, rand(-4, 4)) }); });
+      G.combat.later(delay, () => { if (bb.alive && bb.state !== 'dead') G.birds.damage(bb, 999999, { explosive: true, noNumber: true, src: 'nuke', style: 'popcorn', knock: new THREE.Vector3(rand(-4, 4), 8, rand(-4, 4)) }); });
     }
     G.state.stats.nukes++;
     sdk.happytime();
