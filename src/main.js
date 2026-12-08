@@ -182,6 +182,7 @@ function simulate(rdt) {
   const dt = paused ? 0 : rdt * ts;
   G.dt = dt; G.timeScale = ts;
   U.time.value += rdt * (paused ? 0.6 : ts);
+  input.tick(rdt);
   try {
     if (!paused) {
       G.time += dt;

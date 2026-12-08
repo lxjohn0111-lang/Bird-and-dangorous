@@ -429,3 +429,6 @@ body.touch .prompt { top: calc(50% + 46px); font-size: 15px; }
   .pbtns { gap: 6px; } .pbtns .big:first-child { font-size: 20px; }
   .ctp-logo { font-size: 48px; } .ctp-btn { font-size: 26px; margin: 12px 0; }
 }
+
+/* soft lock (host refused pointer lock): hide the free cursor while playing */
+body.softlock, body.softlock * { cursor: none !important; }

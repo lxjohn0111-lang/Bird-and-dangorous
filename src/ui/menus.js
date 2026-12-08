@@ -52,7 +52,7 @@ export class Menus {
     else { G.paused = false; sdk.gameplayStart(); }
   }
   onLock(locked) {
-    if (locked) { if (!G.started) { G.started = true; G.hud.banner(`DAY ${G.state.day}`, 'day', 3, G.state.day === 1 ? 'Harvest your carrots and protect the farm!' : 'Welcome back, farmer!'); } this.ctp.classList.remove('show'); if (!this.cur) { G.paused = false; sdk.gameplayStart(); } }
+    if (locked) { if (!G.started) { G.started = true; G.hud.banner(`DAY ${G.state.day}`, 'day', 3, G.state.day === 1 ? 'Harvest your carrots and protect the farm!' : 'Welcome back, farmer!'); } this.ctp.classList.remove('show'); if (!this.cur) { G.paused = false; sdk.gameplayStart(); } if (input.soft && !this.softTip) { this.softTip = true; G.hud.toast('No mouse capture here: push the cursor to the edge to keep turning', 'sel'); } }
     else {
       sdk.gameplayStop();
       if (!this.cur && G.started) { this.pause(); }
