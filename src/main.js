@@ -150,7 +150,7 @@ async function boot() {
   requestAnimationFrame(loop);
 }
 
-if (import.meta.env.DEV) window.__G = G;
+if (import.meta.env.DEV) { window.__G = G; window.__input = input; window.__THREE = THREE; import("./data.js").then(m => { window.__ITEMS = m.ITEMS; }); }
 
 function onResize() {
   const w = innerWidth, h = innerHeight;

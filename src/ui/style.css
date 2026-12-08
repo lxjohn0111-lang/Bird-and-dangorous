@@ -141,7 +141,8 @@ body.hide-hud #hud, body.hide-hud #floaters, body.hide-hud #bubbles { display: n
 
 .prompt { left: 50%; top: calc(50% + 70px); transform: translateX(-50%); display: none; align-items: center; gap: 8px; background: rgba(43,26,16,0.75); border: 3px solid var(--ink); padding: 5px 14px; border-radius: 14px; font-size: 18px; white-space: nowrap; }
 .prompt.show { display: flex; animation: pop 0.2s; }
-.prompt.info { background: rgba(232,69,60,0.85); }
+.prompt.info { background: rgba(42,92,150,0.85); }
+.prompt.warn { background: rgba(232,69,60,0.88); }
 .prompt kbd { font-size: 16px; }
 @keyframes pop { from { transform: translateX(-50%) scale(0.7); } }
 
@@ -373,21 +374,31 @@ body.thermal canvas#game { filter: grayscale(1) sepia(1) hue-rotate(55deg) satur
 /* ------------------------------------------------------------------ touch */
 #touch { position: fixed; inset: 0; z-index: 12; pointer-events: none; display: none; }
 body.touch #touch { display: block; }
-#touch .stick { position: absolute; left: 4vw; bottom: 8vh; width: 150px; height: 150px; border-radius: 50%; background: rgba(255,255,255,0.15); border: 4px solid rgba(43,26,16,0.5); pointer-events: auto; }
-#touch .stick i { position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; margin: -32px; border-radius: 50%; background: rgba(255,246,223,0.85); border: 4px solid var(--ink); }
-#touch .tb { position: absolute; width: 74px; height: 74px; border-radius: 50%; background: rgba(255,246,223,0.8); border: 4px solid var(--ink); display: grid; place-items: center; font: 17px var(--hf); pointer-events: auto; box-shadow: 0 4px 0 rgba(0,0,0,0.3); }
+#touch .stick { position: absolute; left: 3vw; bottom: 64px; width: 132px; height: 132px; border-radius: 50%; background: rgba(255,255,255,0.15); border: 4px solid rgba(43,26,16,0.5); pointer-events: auto; }
+#touch .stick i { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px; border-radius: 50%; background: rgba(255,246,223,0.85); border: 4px solid var(--ink); }
+#touch .tb { position: absolute; width: 58px; height: 58px; border-radius: 50%; background: rgba(255,246,223,0.82); border: 3px solid var(--ink); display: grid; place-items: center; font: 14px var(--hf); pointer-events: auto; box-shadow: 0 3px 0 rgba(0,0,0,0.3); }
 #touch .tb.on { background: var(--sun); }
-#touch .fire { right: 5vw; bottom: 20vh; width: 100px; height: 100px; background: rgba(232,69,60,0.85); color: #fff; font-size: 22px; }
-#touch .aim { right: calc(5vw + 112px); bottom: 26vh; }
-#touch .jump { right: 4vw; bottom: 6vh; }
-#touch .dash { right: calc(4vw + 86px); bottom: 5vh; }
-#touch .use { right: calc(5vw + 120px); bottom: 12vh; }
-#touch .sprint { left: calc(4vw + 160px); bottom: 10vh; width: 64px; height: 64px; }
-#touch .tpause { right: 50%; top: 10px; transform: translateX(260px); width: 52px; height: 52px; }
-#touch .tshop { right: 50%; top: 10px; transform: translateX(320px); width: 52px; height: 52px; }
-body.touch .hotbar .slot { width: 60px; height: 60px; }
-body.touch .tl { transform: scale(0.8); transform-origin: top left; }
+#touch .fire { right: 3vw; bottom: 92px; width: 86px; height: 86px; background: rgba(232,69,60,0.88); color: #fff; font-size: 19px; text-shadow: var(--stroke-s); }
+#touch .aim { right: calc(3vw + 96px); bottom: 150px; }
+#touch .use { right: calc(3vw + 100px); bottom: 82px; }
+#touch .jump { right: 3vw; bottom: 20px; }
+#touch .dash { right: calc(3vw + 68px); bottom: 14px; }
+#touch .sprint { left: calc(3vw + 140px); bottom: 66px; width: 50px; height: 50px; font-size: 12px; }
+#touch .tpause { left: 50%; top: 8px; transform: translateX(222px); width: 44px; height: 44px; }
+#touch .tshop { left: 50%; top: 8px; transform: translateX(170px); width: 44px; height: 44px; font-size: 18px; }
+body.touch .hotbar { bottom: 6px; gap: 4px; }
+body.touch .hotbar .slot { width: 50px; height: 50px; border-radius: 11px; }
+body.touch .slot .nm { display: none; } body.touch .slot .icon { inset: 3px; } body.touch .slot .emo { font-size: 24px; } body.touch .slot .cnt { bottom: 2px; font-size: 12px; }
+body.touch .slot.sel { transform: translateY(-4px) scale(1.06); }
+body.touch .br { right: auto; left: calc(50% + 190px); bottom: 8px; } body.touch .gunname { display: none; } body.touch .ammo b { font-size: 30px; } body.touch .ammo span { font-size: 16px; } body.touch .reload { width: 70px; }
+body.touch .bl { width: 150px; bottom: 8px; left: 3vw; transform: scale(0.85); transform-origin: bottom left; }
+body.touch .tl { transform: scale(0.75); transform-origin: top left; }
+body.touch .tr { transform: scale(0.8); transform-origin: top right; }
+body.touch .clock { min-width: 200px; padding: 2px 10px 4px; } body.touch .clock .day { font-size: 18px; } body.touch .wave { font-size: 12px; }
 body.touch .ctp-keys { display: none; }
+body.touch .combo { top: 30%; right: 8px; } body.touch .combo .cx { font-size: calc(34px + var(--heat) * 24px); }
+body.touch .toasts { bottom: 66px; }
+body.touch .prompt { top: calc(50% + 46px); font-size: 15px; }
 
 @media (max-width: 900px), (max-height: 560px) {
   .slot { width: 58px; height: 58px; } .slot .nm { display: none; } .slot .icon { inset: 4px; }
@@ -401,4 +412,20 @@ body.touch .ctp-keys { display: none; }
   .nt { font-size: 40px; }
   .ammo b { font-size: 40px; }
 }
-@media (max-height: 520px) { .objectives { display: none; } }
+@media (max-height: 520px) {
+  .objectives { display: none; }
+  .menu { max-height: 97vh; padding: 8px 12px 6px; border-radius: 16px; }
+  .menu::before { height: 46px; }
+  .mh { height: 36px; } .mt { font-size: 22px; } .mt small { display: none; } .wallet span { font-size: 15px; padding: 1px 8px; }
+  .xbtn { width: 34px; height: 34px; font-size: 17px; top: 6px; }
+  .tabs { margin: 8px 0 4px; flex-wrap: nowrap; overflow-x: auto; } .tab { font-size: 13px; padding: 4px 9px; white-space: nowrap; }
+  .chips { flex-wrap: nowrap; overflow-x: auto; margin-bottom: 4px; } .chip { white-space: nowrap; font-size: 11px; }
+  .grid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; max-height: 60vh; } .card .cn { font-size: 12px; } .card b { font-size: 11px; }
+  .detail { width: 210px; max-height: 60vh; padding: 6px 8px; } .dn { font-size: 18px; } .dd { font-size: 11px; margin: 3px 0; } .sb { font-size: 10px; } .big { font-size: 15px; padding: 6px 12px; }
+  .mlist, .upgs { max-height: 56vh; } .mrow img { width: 46px; height: 36px; } .mrow .mn b { font-size: 15px; }
+  .hint { display: none; }
+  .nt { font-size: 32px; margin: 2px 0; } .nsub { margin-bottom: 6px; font-size: 13px; } .nstats b { font-size: 22px; }
+  .perk { width: 170px; padding: 6px 8px; } .perk .pi { font-size: 38px; } .perk .pd { min-height: 0; font-size: 12px; }
+  .pbtns { gap: 6px; } .pbtns .big:first-child { font-size: 20px; }
+  .ctp-logo { font-size: 48px; } .ctp-btn { font-size: 26px; margin: 12px 0; }
+}

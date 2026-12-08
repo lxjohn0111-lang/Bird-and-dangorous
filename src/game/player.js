@@ -98,7 +98,7 @@ export class Player {
       this.canModel = c;
     } else if (slot === 3) {
       const id = s.seedSel || 'carrot';
-      const b = buildSeedBag(CROP[id] ? CROP[id].color : '#ff8a2a'); b.position.set(0, -0.08, 0); g.add(b);
+      const b = buildSeedBag(CROP[id] ? CROP[id].color : '#ff8a2a'); b.position.set(0.02, -0.06, -0.02); b.scale.setScalar(0.62); g.add(b);
       const R = this.armR.clone(); R.position.set(0.03, -0.02, 0.05); g.add(R);
       info.hold = [0.21, -0.16, -0.46]; info.type = 'seeds';
     } else if (slot === 4) {
@@ -428,7 +428,7 @@ export class Player {
         const p = G.farm.plotFromRay(this.ray, 6);
         if (p && G.farm.isRipe(p)) f = { label: `Harvest ${CROP[p.crop].name}${p.giant ? ' (GIANT!)' : ''}`, key: 'E', kind: 'plot', p };
         else if (p && this.slot === 3 && !p.crop) f = { label: s.seeds[s.seedSel] > 0 ? `Plant ${CROP[s.seedSel].name} (${s.seeds[s.seedSel]})` : 'No seeds', key: 'LMB', kind: 'info' };
-        else if (p && p.crop && p.water < 0.05 && p.growth < 1) f = { label: `${CROP[p.crop].name} is thirsty!`, key: '3', kind: 'info' };
+        else if (p && p.crop && p.water < 0.05 && p.growth < 1) f = { label: `${CROP[p.crop].name} is thirsty!`, key: '3', kind: 'warn' };
         else if (p && p.crop) f = { label: `${CROP[p.crop].name} — ${Math.floor(p.growth * 100)}% grown`, key: '', kind: 'info' };
       }
       if (!f) {

@@ -88,7 +88,7 @@ export class HUD {
     if (this.last.prompt === key) return; this.last.prompt = key;
     if (!f) { this.e.prompt.className = 'prompt'; return; }
     this.e.prompt.innerHTML = (f.key ? `<kbd>${f.key}</kbd>` : '') + `<span>${f.label}</span>`;
-    this.e.prompt.className = 'prompt show' + (f.kind === 'info' ? ' info' : '');
+    this.e.prompt.className = 'prompt show' + (f.kind === 'info' ? ' info' : f.kind === 'warn' ? ' warn' : '');
   }
   hitmarker(crit, kill) {
     this.hitT = 0.18; this.e.hitmark.className = 'hitmark show' + (crit ? ' crit' : '') + (kill ? ' kill' : '');

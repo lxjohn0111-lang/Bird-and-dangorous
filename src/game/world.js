@@ -175,7 +175,8 @@ export class World {
     far.setAttribute('color', new THREE.BufferAttribute(fc, 3)); far.computeVertexNormals();
     const farM = new THREE.Mesh(far, MAT.toon); farM.receiveShadow = true; S.add(farM);
     // near ground
-    const near = new THREE.PlaneGeometry(124, 124, 248, 248); near.rotateX(-Math.PI / 2);
+    const seg = G.quality === 'low' ? 124 : G.quality === 'medium' ? 164 : 210;
+    const near = new THREE.PlaneGeometry(124, 124, seg, seg); near.rotateX(-Math.PI / 2);
     const np = near.attributes.position; const nc = new Float32Array(np.count * 3);
     for (let i = 0; i < np.count; i++) {
       const x = np.getX(i), z = np.getZ(i);
@@ -297,7 +298,7 @@ export class World {
 
   buildGrass() {
     const geo = P.grassTuftGeo();
-    const N = G.quality === 'low' ? 1200 : 3600;
+    const N = G.quality === 'low' ? 1200 : G.quality === 'medium' ? 2500 : 3600;
     const im = new THREE.InstancedMesh(geo, MAT.grass, N);
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), pos = new THREE.Vector3();
     let k = 0, guard = 0;

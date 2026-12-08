@@ -1,0 +1,85 @@
+# Kaboom Acres
+
+A first-person farm-defense game for the browser, built for **CrazyGames** with the CrazyGames HTML5 SDK v3.
+
+Grow crops, water them, harvest and sell them. Meanwhile waves of crows try to eat everything, so you defend the farm with a ridiculous (and PEGI 12 friendly) arsenal: crows go *poof* in a cloud of feathers. No blood, no gore.
+
+Everything is procedural: models, textures, sound effects and the soundtrack are generated at runtime. There are no external art or audio files.
+
+## Features
+
+- **Farming loop:** 16 crops from common to mythic rarity. Each crop has its own grow time, yield, sell price and health. Thirsty crops stop growing, so refill the watering can at a pump. Rare crops sometimes grow into giant or golden versions.
+- **119 ways to defend the farm**, unlocked as you level up (60 levels):
+  - 76 guns, from a pea shooter up to rocket launchers, flamethrowers, miniguns, snipers, railguns and lasers
+  - 13 explosives (grenades, molotovs, dynamite, cluster bombs, black holes, popcorn bombs and more)
+  - 19 placeable defenses (scarecrows, sprinklers, turrets, zappers, mortars, flak, tesla coils, missile silos, doom beams)
+  - 11 air-support calls (drone missile, artillery, bombing runs, a helicopter gunship you ride, orbital laser, satellite railgun and the Popcorn Nuke)
+- **Crow variety:** 11 crow species plus a boss, Baron von Beak, who arrives every 5th day. The flock includes thieves that steal crops (shoot them to get the crop back), armored crows, ninjas, the mafia and golden crows.
+- **17 random funny events**, including a UFO trying to abduct the cow, Grandma's pie delivery, a meteor shower, a chicken escape, a heatwave, rain, a supply drop and a market boom.
+- **Progression:**
+  - XP and level-ups unlock bigger weapons.
+  - A 7-step tutorial gets you started.
+  - Three new daily challenges every day.
+  - Grandpa Gus's truck brings delivery orders.
+  - 10 permanent farm upgrades.
+  - 30 perks: pick one each night, with rerolls.
+  - Combos with callouts, kill streaks and stats.
+- **Characters:** a cast of NPCs and animals. Dottie runs the market, Grandpa Gus drives the truck, and Mabel bakes pies. Biscuit the dog chases crows. There are chickens, a cow and a pig.
+- **CrazyGames SDK v3:**
+  - loading start/stop and gameplay start/stop events
+  - happytime on nukes and boss kills
+  - midgame ads at natural breaks (overnight, at most every 3 minutes)
+  - optional rewarded ads (double the day's coins, free perk reroll, care package, lucky wallet)
+  - mute setting, and cloud save through the SDK data module with a localStorage fallback
+- **Starts straight into gameplay** after loading. A single click locks the mouse. Menus appear only when the player pauses or uses a shop.
+- **Desktop and mobile.** Touch controls (virtual stick, look-drag, buttons), automatic quality detection and adaptive resolution.
+
+## Controls
+
+| Action | Keys |
+| --- | --- |
+| Move / sprint / jump / dash | `WASD` / `Shift` / `Space` / `Q` |
+| Shoot, plant, water, throw (depends on tool) | Left mouse |
+| Aim down sights, or fire heli rockets | Right mouse |
+| Harvest, interact, grab a landed crow | `E` |
+| Reload / cycle the selected tool | `R` |
+| Tools: 2 guns, watering can, seeds, explosives, radio, build | `1`–`7` or mouse wheel (press a tool's number again to cycle it) |
+| Quick-throw an explosive | `G` |
+| Pick up a placed defense | `X` |
+| Open the Armory shop | `B` or `Tab` |
+| Pause, settings, stats | `Esc` |
+
+## Development
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+```bash
+npm run build
+```
+
+`npm run build` writes a self-contained build to `dist/` with relative paths (`base: './'`).
+
+### Uploading to CrazyGames
+
+1. Run `npm run build`.
+2. Zip the **contents** of `dist/`, so `index.html` sits at the root of the zip.
+3. Upload it as an HTML5 game in the CrazyGames developer portal. The SDK is loaded from `https://sdk.crazygames.com/crazygames-sdk-v3.js` at startup.
+4. Outside CrazyGames the game runs standalone: ads are skipped (rewarded ads are simulated locally so the features can be tested) and saves go to `localStorage`.
+
+### Project layout
+
+```
+src/
+  core/     renderer helpers, toon materials, input, procedural audio, SDK wrapper, save
+  models/   procedural characters, crows, animals, crops, props, weapons and defenses
+  game/     world, farm, birds, combat, defenses, air strikes, events, NPCs, progression, director
+  ui/       HUD, menus (armory, market, orders, night, perks, pause), 3D icon renderer, touch controls
+  data.js   all crops, crows, guns, explosives, defenses, strikes, upgrades and perks
+tools/      Playwright helpers for screenshots and scripted playtests, plus a model viewer
+```

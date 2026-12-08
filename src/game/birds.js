@@ -300,7 +300,7 @@ export class Birds {
           const pk = Math.max(0, Math.sin(b.t * 9 + b.id));
           b.peck = pk * pk;
           // pecking damage
-          const mult = (G.events && G.events.birdRage) || 1;
+          const mult = ((G.events && G.events.birdRage) || 1) * (G.state.day === 1 ? 0.55 : G.state.day === 2 ? 0.78 : 1);
           b.lastCrop = p.crop;
           if (farm.damage(p, b.def.peck * dt * mult)) b.ateIt = true;
           if (Math.random() < dt * 0.8) G.fx.chunk.spawn({ x: p.x + rand(-0.2, 0.2), y: 0.3, z: p.z + rand(-0.2, 0.2), vx: rand(-1, 1), vy: rand(1.5, 3), vz: rand(-1, 1), g: 10, life: 0.8, s0: 0.04, curve: 2, r: 0.4, gg: 0.75, b: 0.25 });

@@ -17,7 +17,7 @@ export class Director {
   setupDay(load = false) {
     const s = G.state; const d = s.day;
     const n = d < 8 ? 3 : 4;
-    const times = n === 3 ? [0.035, 0.36, 0.68] : [0.03, 0.27, 0.51, 0.75];
+    const times = d === 1 ? [0.09, 0.4, 0.7] : n === 3 ? [0.035, 0.36, 0.68] : [0.03, 0.27, 0.51, 0.75];
     this.waves = times.map((t, i) => ({ t, i, done: this.frac > t + 0.01 }));
     this.waveCount = n;
     this.boss = d % 5 === 0;
@@ -25,7 +25,7 @@ export class Director {
     if (load) G.events.schedule = G.events.schedule.filter(e => e.t > this.frac);
     this.waveIdx = this.waves.filter(w => w.done).length;
   }
-  waveSize(i) { const d = G.state.day; return Math.min(95, Math.round(3 + d * 2.6 + i * 2.5 + (d === 1 ? (i === 0 ? 1 : 0) : 2))); }
+  waveSize(i) { const d = G.state.day; if (d === 1) return [4, 7, 10][i] || 8; return Math.min(95, Math.round(3 + d * 2.6 + i * 2.5 + (d === 1 ? (i === 0 ? 1 : 0) : 2))); }
   startWave(w) {
     const s = G.state; const d = s.day;
     w.done = true; this.waveIdx = w.i + 1;
