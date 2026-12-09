@@ -11,7 +11,7 @@ import { loadState, saveState } from './core/save.js';
 import { input } from './core/input.js';
 import { audio, sfx } from './core/audio.js';
 import { initMaterials, U } from './core/materials.js';
-import { TIPS } from './data.js';
+import { TIPS, CROPS } from './data.js';
 import { World } from './game/world.js';
 import { FX } from './game/fx.js';
 import { Farm } from './game/farm.js';
@@ -101,7 +101,16 @@ async function boot() {
 
   // stations
   const W = G.world;
-  G.interactables.push({ pos: W.stations.market.pos, r: W.stations.market.r, label: 'Dottie\'s Market: sell crops & buy seeds', onUse: () => G.menus.market() });
+  // E at Dottie's stall sells everything at once; with an empty basket it opens the seed shop
+  const hasProduce = () => CROPS.some(c => (G.state.produce[c.id] || 0) > 0);
+  G.interactables.push({ pos: W.stations.market.pos, r: W.stations.market.r, label: () => (hasProduce() ? 'Sell all 🪙' : 'Seeds 🌱'), onUse: () => {
+    if (!hasProduce()) { G.menus.market(); return; }
+    let tot = 0; for (const c of CROPS) { const n = G.state.produce[c.id] || 0; if (n) tot += G.progress.sell(c.id, n); }
+    sfx.coin(); sfx.buy();
+    const at = W.stations.market.pos.clone().setY(2.2);
+    G.fx.coinBurst(at, Math.min(16, 4 + Math.ceil(tot / 15))); G.fx.floatText(at, `+${tot} 🪙`, 'coin', 1.5);
+    G.npcs.say('dottie', 'Thank you, sugar!', 2);
+  } });
   G.interactables.push({ pos: W.stations.armory.pos, r: W.stations.armory.r, label: 'Open the Armory', onUse: () => G.menus.shop() });
   G.interactables.push({ pos: W.stations.pump.pos, r: W.stations.pump.r, label: 'Refill watering can', cond: () => G.player.water < 0.999, onUse: () => { G.player.water = 1; sfx.splash(); G.fx.splash(W.stations.pump.pos.clone().setY(0.6), 8); } });
   const pump2Pos = W.pump2.position.clone();

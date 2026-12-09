@@ -247,7 +247,8 @@ export class Player {
     for (let i = 0; i < SLOTS.length; i++) if (input.hit('Digit' + (i + 1))) { if (this.slot === i && i >= 3) this.cycle(SLOTS[i]); else this.equip(i); }
     if (input.mouse.wheel && !(this.currentGun() && this.ads > 0.5)) { const n = SLOTS.length; this.equip((this.slot + (input.mouse.wheel > 0 ? 1 : n - 1)) % n); }
     if (input.hit('KeyG')) this.quickThrow();
-    if (input.hit('KeyE')) this.interact();
+    if (input.hit('KeyE')) { this.interact(); this.eRep = 0.3; }
+    else if (input.down('KeyE') && this.focus && this.focus.kind === 'plot') { this.eRep -= dt; if (this.eRep <= 0) { this.eRep = 0.14; this.interact(); } }   // hold E to sweep across the field
     if (input.hit('KeyX')) G.defenses && G.defenses.pickupFocused();
     const fire = input.mouse.left || input.touchFire, firePressed = input.mouse.leftPressed || input.touchFirePressed;
     input.touchFirePressed = false;
@@ -425,11 +426,12 @@ export class Player {
       const b = G.birds.grabbable(o, d, 4.2);
       if (b) f = { label: `Grab ${b.def.name}`, key: 'E', kind: 'bird', b };
       if (!f) {
+        // one button farming: E picks, plants and waters whatever you look at
         const p = G.farm.plotFromRay(this.ray, 6);
-        if (p && G.farm.isRipe(p)) f = { label: `Harvest ${CROP[p.crop].name}${p.giant ? ' (GIANT!)' : ''}`, key: 'E', kind: 'plot', p };
-        else if (p && this.slot === 3 && !p.crop) f = { label: s.seeds[s.seedSel] > 0 ? `Plant ${CROP[s.seedSel].name} (${s.seeds[s.seedSel]})` : 'No seeds', key: 'LMB', kind: 'info' };
-        else if (p && p.crop && p.water < 0.05 && p.growth < 1) f = { label: `${CROP[p.crop].name} is thirsty!`, key: '3', kind: 'warn' };
-        else if (p && p.crop) f = { label: `${CROP[p.crop].name} — ${Math.floor(p.growth * 100)}% grown`, key: '', kind: 'info' };
+        if (p && G.farm.isRipe(p)) f = { label: `Pick ${CROP[p.crop].icon}${p.giant ? ' GIANT!' : ''}`, key: 'E', kind: 'plot', p };
+        else if (p && !p.crop) { const sd = this.seedFor(false); f = sd ? { label: `Plant ${CROP[sd.id].icon}${sd.buy ? ` · 🪙${CROP[sd.id].seed}` : ''}`, key: 'E', kind: 'plot', p } : { label: 'Need 🪙 for seeds', key: '', kind: 'warn' }; }
+        else if (p && p.crop && p.water < 0.05 && p.growth < 1) f = { label: 'Water 💧', key: 'E', kind: 'plot', p, cls: 'warn' };
+        else if (p && p.crop) f = { label: `${CROP[p.crop].icon} ${Math.floor(p.growth * 100)}%`, key: '', kind: 'info' };
       }
       if (!f) {
         let best = null, bd = 1e9;
@@ -454,8 +456,35 @@ export class Player {
     const f = this.focus;
     if (!f) return;
     if (f.kind === 'bird') this.grab(f.b);
-    else if (f.kind === 'plot') G.farm.harvest(f.p);
+    else if (f.kind === 'plot') this.farmAction(f.p);
     else if (f.kind === 'station') f.it.onUse();
+  }
+  /** Seed to plant: one you own, or the cheapest you can buy on the spot. */
+  seedFor(buy) {
+    const s = G.state;
+    if ((s.seeds[s.seedSel] || 0) > 0) return { id: s.seedSel };
+    const own = CROPS.find(c => (s.seeds[c.id] || 0) > 0);
+    if (own) { if (buy) s.seedSel = own.id; return { id: own.id }; }
+    const c = CROPS.filter(c => c.lvl <= s.level).sort((a, b) => a.seed - b.seed)[0];
+    if (!c || s.coins < c.seed) return null;
+    if (buy) { G.progress.spend(c.seed); s.seeds[c.id] = 1; s.seedSel = c.id; }
+    return { id: c.id, buy: true };
+  }
+  farmAction(p) {
+    const F = G.farm;
+    if (F.isRipe(p)) { F.harvest(p); this.vmPunch = 0.25; return; }
+    if (!p.crop) {
+      const sd = this.seedFor(true);
+      if (!sd) { sfx.error(); return; }
+      if (sd.buy) G.fx.floatText(p.pos.clone().setY(1.3), `-${CROP[sd.id].seed} 🪙`, 'bad', 0.8);
+      F.plant(p, sd.id); G.state.seeds[sd.id]--; p.water = Math.max(p.water, 0.6);
+      this.vmPunch = 0.25; G.hud.refreshHotbar();
+      return;
+    }
+    if (p.water < 0.05 && p.growth < 1) {
+      F.water(p, 1);
+      G.fx.splash(p.pos.clone().setY(0.35), 6); sfx.splash(); this.vmPunch = 0.2;
+    }
   }
   grab(b) {
     if (b.target) { b.target.targetedBy = Math.max(0, b.target.targetedBy - 1); b.target = null; }

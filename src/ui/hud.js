@@ -22,13 +22,14 @@ export class HUD {
     root.innerHTML = `
       <div class="tl">
         <div class="lvl"><div class="lvl-badge"><span id="lvlNum">1</span></div><div class="lvl-info"><div class="lvl-title" id="lvlTitle">Farmhand</div><div class="xpbar"><i id="xpFill"></i><b id="xpText">0 / 100 XP</b></div></div></div>
-        <div class="coach" id="coach"><div class="cc-ic" id="ccIc"></div><div class="cc-body"><div class="cc-head"><span class="cc-step" id="ccStep"></span><b class="cc-title" id="ccTitle"></b></div><div class="cc-text" id="ccText"></div><div class="cc-checks" id="ccChecks"></div><div class="cc-prog" id="ccProg"><i id="ccFill"></i><span id="ccNum"></span></div><div class="cc-hint" id="ccHint"></div><div class="cc-foot" id="ccFoot"></div></div></div>
         <div class="objectives" id="objectives"></div>
       </div>
       <div class="tc">
         <div class="clock"><div class="day" id="dayText">DAY 1</div><div class="sunbar"><i id="sunFill"></i><span id="sunIcon">☀️</span></div><div class="wave" id="waveText">Get ready...</div></div>
         <div class="bossbar" id="bossBar"><div class="bossname" id="bossName">Baron von Beak</div><div class="bosshp"><i id="bossFill"></i></div></div>
         <div class="evtimer" id="evTimer"></div>
+        <div class="goal" id="goal"><div class="g-ic" id="gIc"></div><div class="g-mid"><b class="g-t" id="gT"></b><div class="g-pips" id="gPips"></div></div><div class="g-key" id="gKey"></div></div>
+        <div class="g-move" id="gMove"></div>
       </div>
       <div id="waypoint"><div class="wa"><svg viewBox="0 0 40 40" width="44" height="44"><path d="M5 14h17V5l14 15-14 15v-9H5z" fill="currentColor" stroke="#2b1a10" stroke-width="3" stroke-linejoin="round"/></svg></div><div class="wl"></div></div>
       <div class="tr">
@@ -55,7 +56,7 @@ export class HUD {
       <div class="striketimer" id="strikeTimer"><i id="strikeFill"></i><b id="strikeText"></b></div>
     `;
     this.e = {};
-    for (const id of ['lvlNum', 'lvlTitle', 'xpFill', 'xpText', 'objectives', 'dayText', 'sunFill', 'sunIcon', 'waveText', 'bossBar', 'bossName', 'bossFill', 'evTimer', 'coinText', 'gemText', 'coinPill', 'produceList', 'stamFill', 'waterFill', 'dashPips', 'ammoBox', 'gunName', 'ammoNow', 'ammoMax', 'reloadFill', 'hotbar', 'cross', 'hitmark', 'prompt', 'combo', 'comboN', 'comboFill', 'comboCall', 'banner', 'bannerText', 'bannerSub', 'eventCard', 'evIcon', 'evName', 'evDesc', 'toasts', 'levelUp', 'luNum', 'luUnlocks', 'droneHud', 'droneAlt', 'strikeTimer', 'strikeFill', 'strikeText', 'coach', 'ccIc', 'ccStep', 'ccTitle', 'ccText', 'ccChecks', 'ccProg', 'ccFill', 'ccNum', 'ccHint', 'ccFoot']) this.e[id] = document.getElementById(id);
+    for (const id of ['lvlNum', 'lvlTitle', 'xpFill', 'xpText', 'objectives', 'dayText', 'sunFill', 'sunIcon', 'waveText', 'bossBar', 'bossName', 'bossFill', 'evTimer', 'coinText', 'gemText', 'coinPill', 'produceList', 'stamFill', 'waterFill', 'dashPips', 'ammoBox', 'gunName', 'ammoNow', 'ammoMax', 'reloadFill', 'hotbar', 'cross', 'hitmark', 'prompt', 'combo', 'comboN', 'comboFill', 'comboCall', 'banner', 'bannerText', 'bannerSub', 'eventCard', 'evIcon', 'evName', 'evDesc', 'toasts', 'levelUp', 'luNum', 'luUnlocks', 'droneHud', 'droneAlt', 'strikeTimer', 'strikeFill', 'strikeText', 'goal', 'gIc', 'gT', 'gPips', 'gKey', 'gMove']) this.e[id] = document.getElementById(id);
     this.slots = [];
     SLOTS.forEach((s, i) => {
       const d = el('div', 'slot', `<span class="k">${i + 1}</span><div class="icon"></div><span class="cnt"></span><span class="nm"></span>`);
@@ -93,22 +94,20 @@ export class HUD {
     if (!f) { this.e.prompt.className = 'prompt'; return; }
     const k = f.key && input.touch ? TOUCH_KEY[f.key] || (f.key === 'X' ? '' : f.key) : f.key;
     this.e.prompt.innerHTML = (k ? `<kbd>${k}</kbd>` : '') + `<span>${f.label}</span>`;
-    this.e.prompt.className = 'prompt show' + (f.kind === 'info' ? ' info' : f.kind === 'warn' ? ' warn' : '');
+    this.e.prompt.className = 'prompt show' + (f.kind === 'info' ? ' info' : f.kind === 'warn' || f.cls === 'warn' ? ' warn' : '');
   }
-  /** Tutorial / tip card under the clock. Pass null to hide. */
-  coach(o) {
+  /** Tutorial / tip pill under the clock: emoji, one word, progress pips, key. Pass null to hide. */
+  goal(o) {
     const e = this.e;
-    if (!o) { e.coach.className = 'coach'; this.coachKey = null; return; }
-    const head = o.icon + '|' + o.title + '|' + !!o.done;
-    if (this.coachKey !== head) { this.coachKey = head; e.coach.className = 'coach'; void e.coach.offsetWidth; }
-    e.coach.className = 'coach show' + (o.done ? ' done' : '') + (o.tip ? ' tip' : '');
-    e.ccIc.textContent = o.icon; e.ccStep.textContent = o.step || (o.tip ? 'TIP' : ''); e.ccTitle.textContent = o.title;
-    e.ccText.innerHTML = o.text || '';
-    e.ccChecks.innerHTML = o.checks ? o.checks.map(([t, ok]) => `<span class="${ok ? 'ok' : ''}">${ok ? '✔' : '○'} ${t}</span>`).join('') : '';
-    if (o.prog) { e.ccProg.style.display = 'block'; e.ccFill.style.width = (o.prog[0] / o.prog[1] * 100) + '%'; e.ccNum.textContent = `${o.prog[0]} / ${o.prog[1]}`; }
-    else e.ccProg.style.display = 'none';
-    e.ccHint.innerHTML = o.hint || ''; e.ccHint.className = 'cc-hint' + (o.hint ? ' show' : '');
-    e.ccFoot.textContent = o.foot || '';
+    if (!o) { e.goal.className = 'goal'; e.gMove.className = 'g-move'; this.goalKey = null; return; }
+    const k = o.icon + o.title + !!o.done + !!o.tip;
+    if (this.goalKey !== k) { this.goalKey = k; e.goal.className = 'goal'; void e.goal.offsetWidth; }
+    e.goal.className = 'goal show' + (o.done ? ' done' : '') + (o.tip ? ' tip' : '');
+    e.gIc.textContent = o.icon; e.gT.textContent = o.title;
+    e.gPips.innerHTML = o.pips ? o.pips.map(d => `<i class="${d ? 'on' : ''}">${o.pipIcon}</i>`).join('') : '';
+    e.gKey.innerHTML = o.key || '';
+    e.gMove.innerHTML = input.touch ? '<span class="g-stick">🕹️</span>' : '🚶<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>';
+    e.gMove.className = 'g-move' + (o.move ? ' show' : '');
   }
   hitmarker(crit, kill) {
     this.hitT = 0.18; this.e.hitmark.className = 'hitmark show' + (crit ? ' crit' : '') + (kill ? ' kill' : '');
@@ -153,7 +152,7 @@ export class HUD {
       for (const id in t.items) { const got = Math.min(t.items[id], t.delivered[id] || 0); const have = s.produce[id] || 0; h += `<div class="oi ${got >= t.items[id] ? 'done' : ''}"><span>${CROP[id].icon} ${CROP[id].name}</span><b>${got}/${t.items[id]}</b>${got < t.items[id] && have ? `<em>(+${Math.min(have, t.items[id] - got)} ready)</em>` : ''}</div>`; }
       h += `<div class="orw">Reward: ${fmt(t.reward)} 🪙 + ${t.gems} 💎</div></div>`;
     }
-    if (s.tutDone && s.challenges) {
+    if (s.tutDone && s.challenges && s.day >= 2) {
       h += `<div class="obj chal"><div class="oh">⭐ DAILY CHALLENGES</div>`;
       for (const c of s.challenges) h += `<div class="oc ${c.done ? 'done' : ''}"><span>${c.done ? '✔ ' : ''}${c.text}</span><div class="ob"><i style="width:${c.prog / c.n * 100}%"></i><span>${fmt(c.prog)}/${fmt(c.n)}</span></div></div>`;
       h += `</div>`;
@@ -224,7 +223,7 @@ export class HUD {
     this.e.sunIcon.style.left = (f * 100).toFixed(1) + '%';
     this.set('sunic', this.e.sunIcon, d.phase === 'day' ? (G.events.rain ? '🌧️' : f > 0.8 ? '🌇' : '☀️') : '🌙');
     let wt;
-    if (G.tutorial && G.tutorial.active) wt = 'Tutorial · the crows wait for you';
+    if (G.tutorial && G.tutorial.active) wt = '';
     else if (d.phase !== 'day') wt = 'Sunset — crows heading home';
     else {
       const h = G.birds.hostiles();

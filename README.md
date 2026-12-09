@@ -8,7 +8,8 @@ Everything is procedural: models, textures, sound effects and the soundtrack are
 
 ## Features
 
-- **Farming loop:** 16 crops from common to mythic rarity. Each crop has its own grow time, yield, sell price and health. Thirsty crops stop growing, so refill the watering can at a pump. Rare crops sometimes grow into giant or golden versions.
+- **Farming loop:** 16 crops from common to mythic rarity. Each crop has its own grow time, yield, sell price and health. Thirsty crops stop growing. Rare crops sometimes grow into giant or golden versions.
+- **One-button farming for kids:** look at a plot and press `E` (USE on touch). It picks a ripe crop, plants a seed in empty soil (buying the cheapest seed if you have none) or waters a thirsty crop. Hold `E` to do a row in one go. Press `E` at Dottie's stall to sell everything at once.
 - **119 ways to defend the farm**, unlocked as you level up (60 levels):
   - 76 guns, from a pea shooter up to rocket launchers, flamethrowers, miniguns, snipers, railguns and lasers
   - 13 explosives (grenades, molotovs, dynamite, cluster bombs, black holes, popcorn bombs and more)
@@ -18,8 +19,8 @@ Everything is procedural: models, textures, sound effects and the soundtrack are
 - **17 random funny events**, including a UFO trying to abduct the cow, Grandma's pie delivery, a meteor shower, a chicken escape, a heatwave, rain, a supply drop and a market boom.
 - **Progression:**
   - XP and level-ups unlock bigger weapons.
-  - An interactive 10-step tutorial: the day clock waits while a coach card, a waypoint arrow and hotbar highlights walk you through harvesting, planting, watering, shooting, selling, placing a defense and shopping. Skip or replay it from the pause menu.
-  - For the first days, short tips point out thirsty or ripe crops, empty soil, a full basket, Gus's order and new gear you can afford.
+  - A picture tutorial with almost no words: five tiny goals (pick, plant, water, shoot, sell). Each shows an emoji, one word, progress pips and the key to press, and an arrow points at what to use. The day clock waits until it is done. Skip or replay it from the pause menu.
+  - For the first days, small emoji tips point out thirsty or ripe crops, empty soil, a full basket, Gus's order and the shop.
   - Three new daily challenges every day.
   - Grandpa Gus's truck brings delivery orders.
   - 10 permanent farm upgrades.
@@ -41,9 +42,9 @@ Everything is procedural: models, textures, sound effects and the soundtrack are
 | Action | Keys |
 | --- | --- |
 | Move / sprint / jump / dash | `WASD` / `Shift` / `Space` / `Q` |
-| Shoot, plant, water, throw (depends on tool) | Left mouse |
+| Shoot, or use the selected tool | Left mouse |
 | Aim down sights, or fire heli rockets | Right mouse |
-| Harvest, interact, grab a landed crow | `E` |
+| Farm (pick, plant, water), sell at Dottie's, talk, grab a landed crow | `E` (hold to repeat) |
 | Reload / cycle the selected tool | `R` |
 | Tools: 2 guns, watering can, seeds, explosives, radio, build | `1`–`7` or mouse wheel (press a tool's number again to cycle it) |
 | Quick-throw an explosive | `G` |

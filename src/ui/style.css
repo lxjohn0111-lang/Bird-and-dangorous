@@ -253,7 +253,11 @@ body.thermal canvas#game { filter: grayscale(1) sepia(1) hue-rotate(55deg) satur
 .ctp-logo { font: 72px/0.9 var(--hf); color: var(--sun); text-shadow: var(--stroke), 0 10px 0 rgba(0,0,0,0.15); transform: rotate(-3deg); }
 .ctp-logo span { color: #8cf05c; }
 .ctp-btn { display: inline-block; margin: 22px 0 18px; padding: 12px 40px; font: 34px var(--hf); color: #fff; text-shadow: var(--stroke-s); background: linear-gradient(#8cf05c, var(--grass) 55%, var(--grass2)); border: 4px solid var(--ink); border-radius: 18px; box-shadow: 0 6px 0 var(--ink), 0 12px 20px rgba(0,0,0,0.3); animation: pulse 0.7s infinite alternate; }
-.ctp-keys { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; max-width: 640px; margin: 0 auto; font: 800 14px var(--bf); color: #fff; text-shadow: var(--stroke-s); }
+.ctp-keys { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 26px; max-width: 700px; margin: 0 auto; font: 22px var(--hf); color: #fff; text-shadow: var(--stroke-s); }
+.ctp-keys > span { display: inline-flex; align-items: center; gap: 6px; }
+.ctp-keys kbd { font-size: 18px; }
+.ctp-keys .mouse { width: 24px; height: 34px; }
+.ctp-keys .mouse i, .ctp-keys .mouse::after { height: 13px; }
 @keyframes pop2 { from { transform: scale(0.6); opacity: 0; } }
 
 /* ------------------------------------------------------------------ menus */
@@ -433,58 +437,60 @@ body.touch .prompt { top: calc(50% + 46px); font-size: 15px; }
 /* soft lock (host refused pointer lock): hide the free cursor while playing */
 body.softlock, body.softlock * { cursor: none !important; }
 
-/* ------------------------------------------------------------------ tutorial coach + waypoint */
-.coach { display: none; position: relative; width: min(420px, 44vw); margin-top: 10px; padding: 9px 14px 9px 78px; background: linear-gradient(#fffbe6, #ffeaa0); color: var(--ink); border: 4px solid var(--ink); border-radius: 18px; box-shadow: var(--shadow), 0 0 0 4px rgba(255,210,63,0.45); font: 800 15px/1.35 var(--bf); text-align: left; text-shadow: none; }
-.coach.show { display: block; animation: coachIn 0.35s cubic-bezier(.3,1.6,.5,1); }
-.coach .cc-ic { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); width: 56px; height: 56px; border-radius: 50%; background: var(--sun); border: 3px solid var(--ink); box-shadow: 0 3px 0 rgba(43,26,16,0.35); display: grid; place-items: center; font: 30px/1 var(--bf); }
-.coach .cc-step { display: inline-block; font: 12px/1.4 var(--hf); color: #fff; background: var(--wood2); border-radius: 8px; padding: 0 7px; margin-right: 8px; letter-spacing: 0.5px; vertical-align: 3px; }
-.coach .cc-step:empty { display: none; }
-.coach .cc-title { font: 21px/1.15 var(--hf); letter-spacing: 0.3px; }
-.coach .cc-text { margin-top: 3px; }
-.coach .cc-text kbd, .coach .cc-hint kbd { font-size: 14px; }
-.coach .cc-checks:empty { display: none; }
-.coach .cc-checks span { display: inline-block; margin: 6px 6px 0 0; padding: 2px 10px; border-radius: 10px; background: rgba(43,26,16,0.12); font-size: 13px; transition: background 0.2s; }
-.coach .cc-checks span.ok { background: var(--grass); color: #fff; text-shadow: var(--stroke-s); }
-.coach .cc-prog { display: none; position: relative; margin-top: 6px; height: 18px; border-radius: 10px; background: rgba(43,26,16,0.15); border: 2px solid var(--ink); overflow: hidden; }
-.coach .cc-prog i { display: block; height: 100%; width: 0; background: repeating-linear-gradient(-45deg, var(--grass) 0 10px, var(--grass2) 10px 20px); transition: width 0.3s; }
-.coach .cc-prog span { position: absolute; inset: 0; text-align: center; font: 13px/14px var(--hf); color: #fff; text-shadow: var(--stroke-s); }
-.coach .cc-hint { display: none; margin-top: 6px; padding: 3px 10px; border-radius: 10px; background: #2a6db0; color: #fff; font-size: 14px; text-shadow: var(--stroke-s); }
-.coach .cc-hint.show { display: inline-block; }
-.coach .cc-foot { margin-top: 3px; font-size: 11px; opacity: 0.55; text-align: right; }
-.coach .cc-foot:empty { display: none; }
-.coach.done { background: linear-gradient(#efffe0, #b8f08a); }
-.coach.done .cc-ic { background: var(--grass); color: #fff; text-shadow: var(--stroke-s); }
-.coach.tip { background: linear-gradient(#eef8ff, #c4e8ff); width: min(380px, 40vw); }
-.coach.tip .cc-ic { background: var(--sky); width: 48px; height: 48px; font-size: 26px; }
-.coach.tip .cc-title { font-size: 18px; }
-.coach.tip .cc-step { background: #2a6db0; }
-@keyframes coachIn { from { transform: translateY(-14px) scale(0.92); opacity: 0; } }
+/* ------------------------------------------------------------------ tutorial goal pill + waypoint */
+.goal { display: none; align-items: center; gap: 10px; margin-top: 4px; padding: 6px 10px 6px 8px; background: linear-gradient(#fffbe6, #ffe48a); color: var(--ink); border: 4px solid var(--ink); border-radius: 40px; box-shadow: var(--shadow), 0 0 0 4px rgba(255,210,63,0.45); text-shadow: none; }
+.goal.show { display: flex; animation: goalIn 0.4s cubic-bezier(.3,1.7,.5,1); }
+.goal .g-ic { width: 52px; height: 52px; border-radius: 50%; background: #fff; border: 3px solid var(--ink); display: grid; place-items: center; font: 32px/1 var(--bf); }
+.goal .g-mid { display: flex; flex-direction: column; align-items: flex-start; }
+.goal .g-t { font: 26px/1 var(--hf); letter-spacing: 0.5px; }
+.goal .g-pips { display: flex; gap: 2px; margin-top: 3px; font: 20px/1 var(--bf); }
+.goal .g-pips:empty { display: none; }
+.goal .g-pips i { font-style: normal; filter: grayscale(1) opacity(0.35); transition: filter 0.2s; }
+.goal .g-pips i.on { filter: none; animation: pipPop 0.35s cubic-bezier(.3,1.8,.5,1); }
+.goal .g-key { display: grid; place-items: center; min-width: 52px; }
+.goal .g-key:empty { display: none; }
+.goal .g-plus { font: 22px var(--hf); color: var(--grass2); white-space: nowrap; }
+.goal.done { background: linear-gradient(#efffe0, #a8ec78); }
+.goal.done .g-ic { background: var(--grass); color: #fff; text-shadow: var(--stroke-s); }
+.goal.tip { background: linear-gradient(#eef8ff, #b8e2ff); }
+kbd.kc { min-width: 46px; height: 46px; padding: 0; font: 28px/40px var(--hf); border-width: 3px; border-radius: 10px; box-shadow: 0 5px 0 var(--ink); animation: keyPress 1s ease-in-out infinite; }
+.mouse { position: relative; display: inline-block; width: 32px; height: 46px; border: 3px solid var(--ink); border-radius: 16px 16px 14px 14px; background: var(--cream); box-shadow: 0 4px 0 var(--ink); vertical-align: middle; overflow: hidden; }
+.mouse::after { content: ''; position: absolute; left: 50%; top: 0; width: 3px; height: 18px; margin-left: -1.5px; background: var(--ink); }
+.mouse i { position: absolute; left: 0; top: 0; width: 50%; height: 18px; background: var(--red); border-bottom: 3px solid var(--ink); animation: mouseClick 0.8s steps(1) infinite; }
+.tbtn { display: inline-grid; place-items: center; min-width: 50px; height: 50px; padding: 0 6px; border-radius: 50%; border: 3px solid var(--ink); background: rgba(255,246,223,0.95); color: var(--ink); font: 15px var(--hf); box-shadow: 0 4px 0 var(--ink); animation: keyPress 1s ease-in-out infinite; }
+.tbtn.fire { background: var(--red); color: #fff; text-shadow: var(--stroke-s); }
+.g-move { display: none; align-items: center; gap: 3px; margin-top: 6px; padding: 4px 10px; border-radius: 14px; background: rgba(43,26,16,0.7); font: 22px/1 var(--bf); }
+.g-move.show { display: flex; animation: goalIn 0.4s cubic-bezier(.3,1.7,.5,1); }
+.g-move kbd { font-size: 17px; }
 body.tutorial .objectives { display: none; }
+body.tutorial .wave { display: none; }
+#touch .tb.tut-hl { box-shadow: 0 0 0 5px var(--sun), 0 0 26px 10px rgba(255,210,63,0.95) !important; animation: tuthl 0.9s ease-in-out infinite; }
+@keyframes goalIn { from { transform: translateY(-12px) scale(0.85); opacity: 0; } }
+@keyframes pipPop { from { transform: scale(1.8); } }
+@keyframes keyPress { 0%, 70%, 100% { transform: translateY(0); } 80% { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); } }
+@keyframes mouseClick { 0% { background: var(--red); } 50% { background: #ffb3ad; } }
+@keyframes tuthl { 50% { transform: scale(1.12); } }
 
 #waypoint { left: 0; top: 0; display: none; z-index: 2; color: var(--sun); will-change: transform; }
 #waypoint.show { display: block; }
 #waypoint.red { color: #ff5a4a; }
 #waypoint .wa { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; filter: drop-shadow(0 3px 0 rgba(0,0,0,0.3)); }
 #waypoint .wa svg { display: block; animation: wpnudge 0.7s ease-in-out infinite alternate; }
-#waypoint .wl { position: absolute; left: 0; top: 26px; transform: translateX(-50%); white-space: nowrap; background: rgba(43,26,16,0.82); color: #fff; border: 3px solid var(--ink); border-radius: 10px; padding: 1px 9px; font: 15px var(--hf); text-shadow: var(--stroke-s); }
+#waypoint .wl { position: absolute; left: 0; top: 26px; transform: translateX(-50%); white-space: nowrap; background: rgba(43,26,16,0.82); color: #fff; border: 3px solid var(--ink); border-radius: 12px; padding: 2px 10px; font: 20px var(--hf); text-shadow: var(--stroke-s); }
+#waypoint .wl kbd.kc, #waypoint .wl .tbtn { margin: 2px 0; }
+#waypoint.empty .wl { display: none; }
 #waypoint.on .wa { display: none; }
-#waypoint.on .wl { top: -38px; }
+#waypoint.on .wl { top: -46px; }
 @keyframes wpnudge { to { transform: translateX(7px); } }
 
-.slot.tut-hl { background: rgba(255,210,63,0.55); box-shadow: inset 0 0 0 3px #fff, 0 0 0 4px var(--sun), 0 0 24px 8px rgba(255,210,63,0.85); animation: tuthl 0.9s ease-in-out infinite; z-index: 3; }
-.slot.tut-hl::after { content: attr(data-tip); position: absolute; left: 50%; bottom: calc(100% + 12px); transform: translateX(-50%); background: var(--sun); color: var(--ink); border: 3px solid var(--ink); border-radius: 10px; padding: 1px 9px; font: 15px var(--hf); white-space: nowrap; box-shadow: var(--shadow); }
-@keyframes tuthl { 50% { transform: translateY(-10px); } }
 
-.tut-menu { margin: 0 auto 8px; max-width: 640px; padding: 6px 14px; background: var(--sun); color: var(--ink); border: 3px solid var(--ink); border-radius: 12px; box-shadow: var(--shadow); font: 800 16px var(--bf); text-align: center; text-shadow: none; animation: tutpulse 1.3s ease-in-out infinite; }
-.tut-pulse { position: relative; z-index: 2; animation: tutbtn 0.8s ease-in-out infinite; box-shadow: 0 0 0 4px var(--sun), 0 0 22px 8px rgba(255,210,63,0.9) !important; }
-@keyframes tutbtn { 50% { transform: scale(1.05); } }
-
-body.touch .coach { width: min(400px, 52vw); padding: 6px 10px 6px 60px; font-size: 13px; border-width: 3px; }
-body.touch .coach .cc-ic { width: 42px; height: 42px; font-size: 22px; left: 8px; }
-body.touch .coach .cc-title { font-size: 16px; }
-body.touch .coach .cc-foot { display: none; }
+body.touch .goal { padding: 4px 8px 4px 5px; gap: 7px; border-width: 3px; }
+body.touch .goal .g-ic { width: 40px; height: 40px; font-size: 24px; }
+body.touch .goal .g-t { font-size: 20px; }
+body.touch .goal .g-pips { font-size: 16px; }
+body.touch .tbtn { min-width: 40px; height: 40px; font-size: 12px; }
 @media (max-height: 560px) {
-  .coach { width: min(400px, 52vw); padding: 6px 10px 6px 60px; font-size: 13px; margin-top: 6px; }
-  .coach .cc-ic { width: 42px; height: 42px; font-size: 22px; }
-  .coach .cc-title { font-size: 17px; }
+  .goal .g-ic { width: 42px; height: 42px; font-size: 26px; }
+  .goal .g-t { font-size: 21px; }
+  kbd.kc { min-width: 38px; height: 38px; font-size: 22px; line-height: 32px; }
 }
