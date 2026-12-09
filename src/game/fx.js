@@ -329,7 +329,9 @@ export class FX {
         const sp = 6 + c.age * 30;
         c.vx += (dx / d * sp - c.vx) * Math.min(1, dt * 8); c.vy += (dy / d * sp - c.vy) * Math.min(1, dt * 8) + c.g * dt; c.vz += (dz / d * sp - c.vz) * Math.min(1, dt * 8);
         c.ground = false;
-        if (d < 0.8) { c.age = c.life; this.pendingCoinSound++; }
+        // shrink on approach so a coin never fills the screen right before it is collected
+        c.s0 = c.s1 = 1.1 * Math.min(1, Math.max(0.08, (d - 0.9) / 2.6));
+        if (d < 1.1) { c.age = c.life; this.pendingCoinSound++; }
       }
     }
     this.coins.update(dt);

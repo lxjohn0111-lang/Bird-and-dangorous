@@ -1,5 +1,5 @@
-// Persistent game state (saved through the CrazyGames data module with a
-// localStorage fallback).
+// Persistent game state, saved through the CrazyGames Data module (cloud
+// save for logged-in players). Falls back to localStorage without the SDK.
 import { sdk } from './sdk.js';
 
 const KEY = 'kaboomacres_save_v1';
@@ -49,12 +49,13 @@ export function loadState() {
   }
 }
 
-let lastSave = 0;
+let lastSave = 0, wiped = false;
 export function saveState(state, force = false) {
+  if (wiped) return;      // "reset progress" is reloading the page: don't write the old farm back
   const now = performance.now();
   if (!force && now - lastSave < 4000) return;
   lastSave = now;
   try { sdk.setItem(KEY, JSON.stringify(state)); } catch (e) { console.warn('save failed', e); }
 }
 
-export function wipeSave() { sdk.removeItem(KEY); }
+export function wipeSave() { wiped = true; sdk.removeItem(KEY); }

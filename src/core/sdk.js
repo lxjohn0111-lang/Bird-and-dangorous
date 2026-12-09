@@ -31,7 +31,7 @@ export const sdk = {
       await loadScript(SDK_URL, 5000);
       const S = window.CrazyGames && window.CrazyGames.SDK;
       if (!S) throw new Error('no sdk object');
-      await withTimeout(S.init(), 6000);
+      await withTimeout(S.init(), 15000);   // init also preloads the player's saved data
       this.inst = S;
       this.env = S.environment || 'crazygames';
       this.ready = true;
@@ -101,17 +101,30 @@ export const sdk = {
   },
   rewarded() { return this._ad('rewarded'); },
 
-  // ---------------- data (cloud save when logged in; localStorage fallback)
+  // ---------------- data: the CrazyGames Data module (same API as localStorage).
+  // The SDK syncs it to the cloud for logged-in players and keeps guests' data
+  // locally, so on CrazyGames we never touch localStorage ourselves. Plain
+  // localStorage is only used when the SDK is not there (local dev, other hosts).
+  get hasData() { return !!(this.inst && this.inst.data && this.env !== 'disabled'); },
   getItem(key) {
-    try { if (this.inst && this.inst.data) { const v = this.inst.data.getItem(key); if (v !== null && v !== undefined) return v; } } catch (e) { /* fall back */ }
+    if (this.hasData) {
+      try {
+        const v = this.inst.data.getItem(key);
+        if (v !== null && v !== undefined) return v;
+        // one-time migration: a save made before the Data module was available
+        let old = null; try { old = localStorage.getItem(key); } catch (e) { /* no storage */ }
+        if (old) { this.inst.data.setItem(key, old); console.info('[KaboomAcres] moved local save into the CrazyGames data module'); }
+        return old;
+      } catch (e) { console.warn('[sdk] data.getItem', e); }
+    }
     try { return localStorage.getItem(key); } catch (e) { return null; }
   },
   setItem(key, val) {
-    try { if (this.inst && this.inst.data) this.inst.data.setItem(key, val); } catch (e) { /* ignore */ }
+    if (this.hasData) { try { this.inst.data.setItem(key, val); return; } catch (e) { console.warn('[sdk] data.setItem', e); } }
     try { localStorage.setItem(key, val); } catch (e) { /* ignore */ }
   },
   removeItem(key) {
-    try { if (this.inst && this.inst.data) this.inst.data.removeItem(key); } catch (e) { /* ignore */ }
+    if (this.hasData) { try { this.inst.data.removeItem(key); } catch (e) { /* ignore */ } }
     try { localStorage.removeItem(key); } catch (e) { /* ignore */ }
   },
 };

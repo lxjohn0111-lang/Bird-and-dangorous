@@ -1,0 +1,24 @@
+Keyboard and mouse:
+- WASD or arrow keys: move
+- Mouse: look and aim
+- Left mouse: shoot or use the selected tool
+- Right mouse: aim down sights
+- E: farm (plant, water, pick), sell at the market, talk. Hold to repeat.
+- 1-7 or mouse wheel: switch tools (guns, watering can, seeds, explosives, air strikes, build)
+- R: reload
+- G: quick-throw an explosive
+- Shift: sprint
+- Space: jump
+- Q: dash
+- X: pick up a placed defense
+- B or Tab: open the Armory shop
+- Esc: pause and settings
+
+Touch:
+- Left stick: move
+- Drag on the screen: look and aim
+- FIRE: shoot, AIM: aim down sights
+- USE: farm, sell and talk
+- JUMP, DASH, RUN
+- Tap the toolbar to switch tools
+- Cart button: shop, II: pause

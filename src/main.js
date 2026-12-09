@@ -142,7 +142,8 @@ async function boot() {
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { G.state.plots = G.farm.serialize(); saveState(G.state, true); if (G.started && !G.menus.open && input.touch) G.menus.pause(); }
   });
-  addEventListener('beforeunload', () => { G.state.plots = G.farm.serialize(); saveState(G.state, true); });
+  const saveNow = () => { G.state.plots = G.farm.serialize(); saveState(G.state, true); };
+  addEventListener('beforeunload', saveNow); addEventListener('pagehide', saveNow);
   // first click anywhere (incl. touch) starts audio
   const unlockAudio = () => audio.unlock();
   addEventListener('pointerdown', unlockAudio); addEventListener('keydown', unlockAudio);
@@ -184,7 +185,7 @@ function adapt(rdt) {
   if (pr !== pixelRatio) { pixelRatio = pr; G.renderer.setPixelRatio(pr); G.renderer.setSize(innerWidth, innerHeight); }
 }
 
-let last = 0, saveT = 0;
+let last = 0, saveT = performance.now();
 function simulate(rdt) {
   G.realDt = rdt;
   const paused = G.paused || G.adPause;
@@ -210,8 +211,9 @@ function simulate(rdt) {
       G.player.update(dt);
       G.progress.update(dt);
       G.fx.update(dt, rdt);
-      saveT += rdt;
-      if (saveT > 6) { saveT = 0; G.state.plots = G.farm.serialize(); saveState(G.state); }
+      // autosave every 6 real seconds while playing (slow devices run fewer, longer frames)
+      const nowMs = performance.now();
+      if (nowMs - saveT > 6000) { saveT = nowMs; G.state.plots = G.farm.serialize(); saveState(G.state); }
     } else {
       if (!G.started) G.npcs.update(rdt * 0.5);
       G.player.update(0);
@@ -231,6 +233,7 @@ function render() {
 }
 function loop(now) {
   requestAnimationFrame(loop);
+  if (G.capture) { last = now; return; }      // dev video capture steps frames itself
   const rdt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now;
   simulate(rdt);
   pumpIcons(G.paused ? 14 : 3);
@@ -238,6 +241,8 @@ function loop(now) {
   adapt(rdt);
 }
 if (import.meta.env.DEV) window.__sim = (n = 30, dt = 1 / 30) => { for (let i = 0; i < n; i++) simulate(dt); };
+// dev only: record preview videos frame by frame (tools/record-preview.cjs)
+if (import.meta.env.DEV) window.__frame = (dt = 1 / 30) => { simulate(dt); pumpIcons(4); render(); };
 
 boot().catch((e) => {
   console.error(e);
