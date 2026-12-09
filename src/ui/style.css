@@ -445,8 +445,8 @@ body.softlock, body.softlock * { cursor: none !important; }
 .goal .g-t { font: 26px/1 var(--hf); letter-spacing: 0.5px; }
 .goal .g-pips { display: flex; gap: 2px; margin-top: 3px; font: 20px/1 var(--bf); }
 .goal .g-pips:empty { display: none; }
-.goal .g-pips i { font-style: normal; filter: grayscale(1) opacity(0.35); transition: filter 0.2s; }
-.goal .g-pips i.on { filter: none; animation: pipPop 0.35s cubic-bezier(.3,1.8,.5,1); }
+.goal .g-pips b { display: inline-block; filter: grayscale(1) opacity(0.35); transition: filter 0.2s; }
+.goal .g-pips b.on { filter: none; animation: pipPop 0.35s cubic-bezier(.3,1.8,.5,1); }
 .goal .g-key { display: grid; place-items: center; min-width: 52px; }
 .goal .g-key:empty { display: none; }
 .goal .g-plus { font: 22px var(--hf); color: var(--grass2); white-space: nowrap; }
@@ -493,4 +493,50 @@ body.touch .tbtn { min-width: 40px; height: 40px; font-size: 12px; }
   .goal .g-ic { width: 42px; height: 42px; font-size: 26px; }
   .goal .g-t { font-size: 21px; }
   kbd.kc { min-width: 38px; height: 38px; font-size: 22px; line-height: 32px; }
+}
+
+/* ---------------------------------------------------------------- drawn icons (no emoji) */
+.gi { display: inline-block; width: 1.15em; height: 1.15em; vertical-align: -0.2em; line-height: 0; flex: none; }
+.gi svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.gi.dim { opacity: 0.4; }
+#loading .crow .gi { width: 64px; height: 64px; }
+
+/* ---------------------------------------------------------------- phones: a smaller HUD so more of the farm shows */
+@media (max-height: 540px), (max-width: 640px) {
+  body.touch .tl { transform: scale(0.6); }
+  body.touch .tr { transform: scale(0.62); right: 8px; top: 8px; }
+  body.touch .tc { top: 4px; gap: 3px; transform: translateX(-50%) scale(0.74); transform-origin: top center; }
+  body.touch #touch .tpause { top: 6px; width: 34px; height: 34px; font-size: 12px; transform: translateX(124px); }
+  body.touch #touch .tshop { top: 6px; width: 34px; height: 34px; font-size: 15px; transform: translateX(84px); }
+  body.touch .hotbar { bottom: 4px; gap: 3px; }
+  body.touch .hotbar .slot { width: 40px; height: 40px; border-radius: 9px; border-width: 2px; box-shadow: inset 0 0 0 2px var(--rc), 0 2px 0 rgba(0,0,0,0.25); }
+  body.touch .slot .k { display: none; } body.touch .slot .icon { inset: 2px; } body.touch .slot .emo { font-size: 20px; } body.touch .slot .cnt { font-size: 10px; bottom: 0; right: 2px; }
+  body.touch .slot.sel { transform: translateY(-3px) scale(1.05); }
+  body.touch .bl { transform: scale(0.66); bottom: 6px; left: 2vw; }
+  body.touch .br { left: calc(50% + 152px); bottom: 4px; } body.touch .ammo b { font-size: 22px; } body.touch .ammo span { font-size: 12px; } body.touch .reload { width: 50px; }
+  /* touch buttons */
+  #touch .stick { left: 2.5vw; bottom: 46px; width: 100px; height: 100px; border-width: 3px; }
+  #touch .stick i { width: 42px; height: 42px; margin: -21px; border-width: 3px; }
+  #touch .tb { width: 44px; height: 44px; font-size: 11px; border-width: 2px; }
+  #touch .fire { right: 2.5vw; bottom: 70px; width: 66px; height: 66px; font-size: 15px; }
+  #touch .aim { right: calc(2.5vw + 74px); bottom: 118px; }
+  #touch .use { right: calc(2.5vw + 76px); bottom: 62px; }
+  #touch .jump { right: 2.5vw; bottom: 14px; }
+  #touch .dash { right: calc(2.5vw + 54px); bottom: 10px; }
+  #touch .sprint { left: calc(2.5vw + 106px); bottom: 48px; width: 38px; height: 38px; font-size: 10px; }
+  /* messages */
+  body.touch .prompt { top: calc(50% + 34px); font-size: 12px; padding: 2px 9px; border-width: 2px; border-radius: 10px; gap: 5px; } body.touch .prompt kbd { font-size: 11px; }
+  body.touch .toasts { bottom: 50px; } body.touch .toast { font-size: 12px; padding: 2px 10px; border-width: 2px; }
+  body.touch .banner { top: 24%; } body.touch .banner .bt { font-size: 30px; } body.touch .banner .bs { font-size: 14px; }
+  body.touch .banner.boss .bt { font-size: 40px; }
+  body.touch .eventcard { transform: translateX(130%) scale(0.56); transform-origin: top right; top: 60px; right: 8px; }
+  body.touch .eventcard.show { transform: scale(0.56); }
+  body.touch .levelup { top: 12%; } body.touch .lu-t { font-size: 28px; } body.touch .lu-n { width: 66px; height: 66px; font-size: 38px; border-width: 3px; } body.touch .lu-h { font-size: 12px; } body.touch .lu-u span { font-size: 11px; padding: 1px 6px; }
+  body.touch .combo { top: 26%; } body.touch .combo .cx { font-size: calc(26px + var(--heat) * 16px); } body.touch .combo .ccall { font-size: 16px; } body.touch .combo .ctime { width: 70px; height: 6px; }
+  body.touch .striketimer { top: 84px; width: 180px; height: 20px; } body.touch .striketimer b { font-size: 12px; line-height: 15px; }
+  body.touch .floater { font-size: 18px; } body.touch .floater.crit, body.touch .floater.harvest, body.touch .floater.gold, body.touch .floater.bad { font-size: 22px; }
+  body.touch .bubble { max-width: 170px; font-size: 11px; padding: 4px 8px; border-width: 2px; }
+  body.touch #waypoint .wa { left: -16px; top: -16px; width: 32px; height: 32px; } body.touch #waypoint .wa svg { width: 32px; height: 32px; }
+  body.touch #waypoint .wl { font-size: 14px; padding: 1px 7px; border-width: 2px; top: 18px; } body.touch #waypoint.on .wl { top: -34px; }
+  body.touch .cross { transform: translate(-50%, -50%) scale(0.8); }
 }

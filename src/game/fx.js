@@ -315,7 +315,7 @@ export class FX {
     let f = this.floaters.find(x => !x.on);
     if (!f) { if (this.floaters.length > 60) f = this.floaters[0]; else { const el = document.createElement('div'); this.floatLayer.appendChild(el); f = { el }; this.floaters.push(f); } }
     f.on = true; f.pos = pos.clone(); f.t = 0; f.life = life; f.vy = opts.vy ?? 1.6; f.ox = rand(-14, 14);
-    f.el.className = 'floater ' + cls; f.el.textContent = text; f.el.style.display = 'block';
+    f.el.className = 'floater ' + cls; text = String(text); if (text.indexOf('<') >= 0) f.el.innerHTML = text; else f.el.textContent = text; f.el.style.display = 'block';
     f.el.style.setProperty('--s', opts.scale || 1);
   }
 

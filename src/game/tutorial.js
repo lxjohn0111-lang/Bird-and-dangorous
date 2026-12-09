@@ -9,6 +9,7 @@ import { input } from '../core/input.js';
 import { sfx } from '../core/audio.js';
 import { saveState } from '../core/save.js';
 import { CROPS, GUNS, THROWABLES, DEFENSES } from '../data.js';
+import { ic } from '../ui/ic.js';
 
 const touch = () => input.touch;
 const unlockedPlots = () => G.farm.plots.filter(p => p.r < G.farm.unlockedRows);
@@ -17,26 +18,26 @@ const unlockedPlots = () => G.farm.plots.filter(p => p.r < G.farm.unlockedRows);
 export function keyGlyph(k) {
   if (k === 'E') return touch() ? '<span class="tbtn use">USE</span>' : '<kbd class="kc">E</kbd>';
   if (k === 'click') return touch() ? '<span class="tbtn fire">FIRE</span>' : '<span class="mouse"><i></i></span>';
-  if (k === 'B') return touch() ? '<span class="tbtn">🛒</span>' : '<kbd class="kc">B</kbd>';
+  if (k === 'B') return touch() ? `<span class="tbtn">${ic('cart')}</span>` : '<kbd class="kc">B</kbd>';
   return '';
 }
 const touchBtn = { E: 'use', click: 'fire', B: 'tshop' };
 
 // ------------------------------------------------------------ steps
 export const STEPS = [
-  { id: 'pick', icon: '🥕', title: 'Pick', key: 'E', stat: 'harvest', n: 3, reward: 20, target: 'ripe', mark: '🥕', enter: () => ensureRipe(3) },
-  { id: 'plant', icon: '🌱', title: 'Plant', key: 'E', stat: 'plant', n: 3, reward: 20, target: 'empty', mark: '🌱',
+  { id: 'pick', icon: ic('carrot'), title: 'Pick', key: 'E', stat: 'harvest', n: 3, reward: 20, target: 'ripe', mark: ic('carrot'), enter: () => ensureRipe(3) },
+  { id: 'plant', icon: ic('seed'), title: 'Plant', key: 'E', stat: 'plant', n: 3, reward: 20, target: 'empty', mark: ic('seed'),
     enter: (t) => { ensureSeeds(4); if (!unlockedPlots().some(p => !p.crop)) t.complete(true); } },
-  { id: 'water', icon: '💧', title: 'Water', key: 'E', stat: 'water', n: 3, reward: 20, target: 'thirsty', mark: '💧',
+  { id: 'water', icon: ic('drop'), title: 'Water', key: 'E', stat: 'water', n: 3, reward: 20, target: 'thirsty', mark: ic('drop'),
     enter: (t) => { makeThirsty(3); if (G.farm.thirstyCount() === 0) t.complete(true); } },
-  { id: 'shoot', icon: '🐦', title: 'Shoot', key: 'click', stat: 'kill', n: 3, reward: 30, target: 'crows', mark: '🐦',
+  { id: 'shoot', icon: ic('crow'), title: 'Shoot', key: 'click', stat: 'kill', n: 3, reward: 30, target: 'crows', mark: ic('crow'),
     enter: (t) => { t.crowT = 0; if (G.player.slot > 1) G.player.equip(0); spawnTutorialCrows(3); },
     tick: (t, dt) => {
       if (G.birds.hostiles() > 0) { t.crowT = 0; return; }
       t.crowT += dt;
       if (t.crowT > 1.5) { t.crowT = 0; spawnTutorialCrows(Math.max(1, 3 - t.prog)); }
     } },
-  { id: 'sell', icon: '🪙', title: 'Sell', key: 'E', stat: 'sell', n: 1, reward: 30, target: 'market', mark: '🛒',
+  { id: 'sell', icon: ic('coin'), title: 'Sell', key: 'E', stat: 'sell', n: 1, reward: 30, target: 'market', mark: ic('cart'),
     enter: () => { const s = G.state; if (!CROPS.some(c => (s.produce[c.id] || 0) > 0)) s.produce.carrot = (s.produce.carrot || 0) + 3; } },
 ];
 
@@ -166,7 +167,7 @@ export class Tutorial {
     this.active = false; s.tutDone = true; s.tutStepProg = 0; this.hintGap = Math.max(this.hintGap, 8);   // let the GO! banner finish first
     this.clearUi();
     G.progress.addGems(2);
-    G.hud.banner('GO!', 'day', 3, 'Keep the crows away until night 🌙');
+    G.hud.banner('GO!', 'day', 3, `Keep the crows away until night ${ic('moon')}`);
     sfx.fanfare();
     saveState(s, true);
   }
@@ -226,10 +227,10 @@ export class Tutorial {
     const st = this.step; if (!st) return;
     const done = this.doneT > 0;
     G.hud.goal({
-      icon: done ? '✔' : st.icon, title: st.title, done,
+      icon: done ? ic('check') : st.icon, title: st.title, done,
       pips: Array.from({ length: st.n }, (_, i) => i < this.prog),
       pipIcon: st.icon,
-      key: done ? `<b class="g-plus">+${st.reward} 🪙</b>` : keyGlyph(st.key),
+      key: done ? `<b class="g-plus">+${st.reward} ${ic('coin')}</b>` : keyGlyph(st.key),
       move: this.showMove,
     });
   }
@@ -304,12 +305,12 @@ export class Tutorial {
     const orderNeed = s.truck && G.npcs && G.npcs.truckState === 'parked' && Object.keys(s.truck.items).some(id => (s.produce[id] || 0) > 0 && (s.truck.delivered[id] || 0) < s.truck.items[id]);
     const cheapest = [...GUNS, ...THROWABLES, ...DEFENSES].filter(i => i.lvl <= s.level && i.price > 0 && !(i.group === 'gun' && s.owned[i.id])).reduce((a, i) => Math.min(a, i.price), 1e9);
     const TIPS = [
-      { id: 'thirsty', ok: () => f.thirstyCount() >= 2, icon: '💧', title: 'Water', key: 'E', mark: '💧', cd: 35, until: () => f.thirstyCount() === 0, target: 'thirsty' },
-      { id: 'ripe', ok: () => f.ripeCount() >= 3, icon: '🥕', title: 'Pick', key: 'E', mark: '🥕', cd: 40, until: () => f.ripeCount() === 0, target: 'ripe' },
-      { id: 'plant', ok: () => empty >= 4 && G.player.seedFor(false), icon: '🌱', title: 'Plant', key: 'E', mark: '🌱', cd: 50, until: () => unlockedPlots().every(p => p.crop), target: 'empty' },
-      { id: 'order', ok: () => orderNeed, icon: '🚚', title: 'Gus', key: 'E', mark: '🚚', cd: 80, target: 'truck' },
-      { id: 'sell', ok: () => produce >= 10, icon: '🪙', title: 'Sell', key: 'E', mark: '🛒', cd: 70, until: () => CROPS.every(c => !(s.produce[c.id] > 0)), target: 'market' },
-      { id: 'shop', ok: () => s.coins >= cheapest && cheapest < 1e9, icon: '🛒', title: 'Shop', key: 'B', cd: 120 },
+      { id: 'thirsty', ok: () => f.thirstyCount() >= 2, icon: ic('drop'), title: 'Water', key: 'E', mark: ic('drop'), cd: 35, until: () => f.thirstyCount() === 0, target: 'thirsty' },
+      { id: 'ripe', ok: () => f.ripeCount() >= 3, icon: ic('carrot'), title: 'Pick', key: 'E', mark: ic('carrot'), cd: 40, until: () => f.ripeCount() === 0, target: 'ripe' },
+      { id: 'plant', ok: () => empty >= 4 && G.player.seedFor(false), icon: ic('seed'), title: 'Plant', key: 'E', mark: ic('seed'), cd: 50, until: () => unlockedPlots().every(p => p.crop), target: 'empty' },
+      { id: 'order', ok: () => orderNeed, icon: ic('truck'), title: 'Gus', key: 'E', mark: ic('truck'), cd: 80, target: 'truck' },
+      { id: 'sell', ok: () => produce >= 10, icon: ic('coin'), title: 'Sell', key: 'E', mark: ic('cart'), cd: 70, until: () => CROPS.every(c => !(s.produce[c.id] > 0)), target: 'market' },
+      { id: 'shop', ok: () => s.coins >= cheapest && cheapest < 1e9, icon: ic('cart'), title: 'Shop', key: 'B', cd: 120 },
     ];
     for (const tip of TIPS) {
       if ((this.hintNext[tip.id] || 0) > t) continue;

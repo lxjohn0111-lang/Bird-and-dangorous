@@ -2,6 +2,7 @@
 // and buttons for fire / aim / jump / dash / sprint / use / reload / throw.
 import { input } from '../core/input.js';
 import { G } from '../game/ctx.js';
+import { ic } from './ic.js';
 
 export function isTouchDevice() {
   return (matchMedia && matchMedia('(pointer: coarse)').matches) || ('ontouchstart' in window && navigator.maxTouchPoints > 0 && !matchMedia('(pointer: fine)').matches);
@@ -15,7 +16,7 @@ export function initTouch() {
     <div class="tb fire" data-b="fire">FIRE</div><div class="tb aim" data-b="aim">AIM</div>
     <div class="tb jump" data-b="jump">JUMP</div><div class="tb dash" data-b="dash">DASH</div>
     <div class="tb use" data-b="use">USE</div><div class="tb sprint" data-b="sprint">RUN</div>
-    <div class="tb tpause" data-b="pause">II</div><div class="tb tshop" data-b="shop">🛒</div>`;
+    <div class="tb tpause" data-b="pause">II</div><div class="tb tshop" data-b="shop">${ic('cart')}</div>`;
   const stick = document.getElementById('tStick'), knob = stick.querySelector('i');
   let stickId = null, sx = 0, sy = 0, lookId = null, lx = 0, ly = 0;
   stick.addEventListener('touchstart', (e) => {

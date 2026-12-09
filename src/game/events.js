@@ -11,27 +11,28 @@ import * as P from '../models/props.js';
 import { buildCharacter, CAST } from '../models/character.js';
 import { sfx } from '../core/audio.js';
 import { sdk } from '../core/sdk.js';
+import { ic } from '../ui/ic.js';
 
 const _v = new THREE.Vector3();
 
 export const EVENT_DEFS = [
-  { id: 'golden', name: 'Golden Crow!', icon: '✨', desc: 'A Golden Crow is zipping around the farm. Poof it for a fortune!', minDay: 2, w: 3 },
-  { id: 'rain', name: 'Rain Shower', icon: '🌧️', desc: 'Free watering! Every crop is getting a drink.', minDay: 2, w: 2 },
-  { id: 'heat', name: 'Heatwave', icon: '🥵', desc: 'Crops are drying out twice as fast. Keep that can handy!', minDay: 3, w: 1.5 },
-  { id: 'supply', name: 'Supply Drop', icon: '📦', desc: 'Gus\'s cousin dropped a crate from his plane. Go grab it!', minDay: 2, w: 2.5 },
-  { id: 'pie', name: 'Grandma\'s Pie', icon: '🥧', desc: 'Grandma Mabel baked a pie! Eat a slice for a big power boost.', minDay: 2, w: 2 },
-  { id: 'mafia', name: 'The Crow Mafia', icon: '🎩', desc: 'The Don and his goons want a cut of your harvest!', minDay: 5, w: 2 },
-  { id: 'ninja', name: 'Ninja Crows', icon: '🥷', desc: 'Ninja crows just appeared out of nowhere. Very rude.', minDay: 6, w: 1.8 },
-  { id: 'pigeons', name: 'Pigeon Parade', icon: '🕊️', desc: 'A HUGE flock of pigeons is passing through. Combo time!', minDay: 3, w: 2 },
-  { id: 'giant', name: 'Giant Veggie', icon: '🥕', desc: 'One of your crops went GIANT! Protect it — it yields 5x.', minDay: 2, w: 2 },
-  { id: 'toby', name: 'Farm Inspection', icon: '📋', desc: 'Inspector Toby is here. Don\'t lose more than 2 crops for 60 seconds!', minDay: 4, w: 1.5 },
-  { id: 'meteor', name: 'Meteor Shower', icon: '☄️', desc: 'Space rocks are falling! They only hurt crows. Collect the star crystals!', minDay: 5, w: 1.5 },
-  { id: 'ufo', name: 'UFO Sighting', icon: '🛸', desc: 'A UFO is trying to beam up the cow! Shoot it down!', minDay: 6, w: 1.4 },
-  { id: 'chickens', name: 'Chicken Breakout', icon: '🐔', desc: 'The chickens escaped! Catch them [E] and bring them home.', minDay: 3, w: 1.5 },
-  { id: 'seagulls', name: 'Seagull Storm', icon: '🌊', desc: 'Seagulls from the pond! They\'re loud and they want your crops.', minDay: 4, w: 1.5 },
-  { id: 'lucky', name: 'Lucky Hour', icon: '🍀', desc: 'Double XP for 60 seconds!', minDay: 2, w: 1.5 },
-  { id: 'coffee', name: 'Crows Found Coffee', icon: '☕', desc: 'The crows drank Earl\'s coffee. They peck twice as fast!', minDay: 4, w: 1.2 },
-  { id: 'market', name: 'Market Craze', icon: '📈', desc: 'Dottie says one crop sells for DOUBLE today!', minDay: 3, w: 1.5 },
+  { id: 'golden', name: 'Golden Crow!', icon: ic('sparkle'), desc: 'A Golden Crow is zipping around the farm. Poof it for a fortune!', minDay: 2, w: 3 },
+  { id: 'rain', name: 'Rain Shower', icon: ic('rain'), desc: 'Free watering! Every crop is getting a drink.', minDay: 2, w: 2 },
+  { id: 'heat', name: 'Heatwave', icon: ic('hot'), desc: 'Crops are drying out twice as fast. Keep that can handy!', minDay: 3, w: 1.5 },
+  { id: 'supply', name: 'Supply Drop', icon: ic('box'), desc: 'Gus\'s cousin dropped a crate from his plane. Go grab it!', minDay: 2, w: 2.5 },
+  { id: 'pie', name: 'Grandma\'s Pie', icon: ic('pie'), desc: 'Grandma Mabel baked a pie! Eat a slice for a big power boost.', minDay: 2, w: 2 },
+  { id: 'mafia', name: 'The Crow Mafia', icon: ic('tophat'), desc: 'The Don and his goons want a cut of your harvest!', minDay: 5, w: 2 },
+  { id: 'ninja', name: 'Ninja Crows', icon: ic('ninja'), desc: 'Ninja crows just appeared out of nowhere. Very rude.', minDay: 6, w: 1.8 },
+  { id: 'pigeons', name: 'Pigeon Parade', icon: ic('dove'), desc: 'A HUGE flock of pigeons is passing through. Combo time!', minDay: 3, w: 2 },
+  { id: 'giant', name: 'Giant Veggie', icon: ic('carrot'), desc: 'One of your crops went GIANT! Protect it — it yields 5x.', minDay: 2, w: 2 },
+  { id: 'toby', name: 'Farm Inspection', icon: ic('doc'), desc: 'Inspector Toby is here. Don\'t lose more than 2 crops for 60 seconds!', minDay: 4, w: 1.5 },
+  { id: 'meteor', name: 'Meteor Shower', icon: ic('comet'), desc: 'Space rocks are falling! They only hurt crows. Collect the star crystals!', minDay: 5, w: 1.5 },
+  { id: 'ufo', name: 'UFO Sighting', icon: ic('ufo'), desc: 'A UFO is trying to beam up the cow! Shoot it down!', minDay: 6, w: 1.4 },
+  { id: 'chickens', name: 'Chicken Breakout', icon: ic('chicken'), desc: 'The chickens escaped! Catch them [E] and bring them home.', minDay: 3, w: 1.5 },
+  { id: 'seagulls', name: 'Seagull Storm', icon: ic('gull'), desc: 'Seagulls from the pond! They\'re loud and they want your crops.', minDay: 4, w: 1.5 },
+  { id: 'lucky', name: 'Lucky Hour', icon: ic('clover'), desc: 'Double XP for 60 seconds!', minDay: 2, w: 1.5 },
+  { id: 'coffee', name: 'Crows Found Coffee', icon: ic('coffee'), desc: 'The crows drank Earl\'s coffee. They peck twice as fast!', minDay: 4, w: 1.2 },
+  { id: 'market', name: 'Market Craze', icon: ic('chart'), desc: 'Dottie says one crop sells for DOUBLE today!', minDay: 3, w: 1.5 },
 ];
 
 export class Events {
@@ -130,7 +131,7 @@ export class Events {
       case 'ufo': this.startUFO(ev); break;
       case 'chickens': {
         G.npcs.chickens.forEach(c => { c.free = true; c.tgt = null; c.a.root.position.set(G.world.chickenRun.x + rand(-1, 1), 0, G.world.chickenRun.z - 3); });
-        ev.data.its = G.npcs.chickens.map(c => { const it = { pos: c.a.root.position, r: 2.4, label: 'Catch the chicken!', cond: () => c.free, onUse: () => { c.free = false; c.panic = 0; c.tgt = null; c.a.root.position.set(G.world.chickenRun.x + rand(-2, 2), 0, G.world.chickenRun.z + rand(-1.5, 1.5)); sfx.cluck(); G.progress.addCoins(30 + day * 5, G.player.pos.clone().setY(1.5)); G.hud.toast('🐔 Chicken caught!', 'ok'); } }; G.interactables.push(it); return it; });
+        ev.data.its = G.npcs.chickens.map(c => { const it = { pos: c.a.root.position, r: 2.4, label: 'Catch the chicken!', cond: () => c.free, onUse: () => { c.free = false; c.panic = 0; c.tgt = null; c.a.root.position.set(G.world.chickenRun.x + rand(-2, 2), 0, G.world.chickenRun.z + rand(-1.5, 1.5)); sfx.cluck(); G.progress.addCoins(30 + day * 5, G.player.pos.clone().setY(1.5)); G.hud.toast(`${ic('chicken')} Chicken caught!`, 'ok'); } }; G.interactables.push(it); return it; });
         G.npcs.say('pip', 'The chickens got out! Help me catch them!', 3.5); sfx.cluck(); ev.dur = 90; break;
       }
       case 'seagulls': G.birds.spawnFlock(18 + day, 'seagull', Math.atan2(30, -40)); ev.dur = 1; break;
@@ -158,7 +159,7 @@ export class Events {
     const it = { pos: grp.position, r: 2.8, label: 'Open the Supply Drop', cond: () => drop.landed && !drop.opened, onUse: () => { drop.opened = true; this.openSupply(drop); } };
     drop.it = it; G.interactables.push(it);
     this.pickups.push({ kind: 'supply', drop });
-    G.hud.toast('📦 Supply drop incoming! Look for the orange parachute.', 'ok');
+    G.hud.toast(`${ic('box')} Supply drop incoming! Look for the orange parachute.`, 'ok');
   }
   openSupply(drop) {
     const s = G.state; const day = s.day; const got = [];
@@ -207,7 +208,7 @@ export class Events {
     for (let i = 0; i < 5; i++) G.combat.later(i * 0.15, () => G.fx.explosion(p.clone().add(_v.set(rand(-3, 3), rand(-1, 1), rand(-3, 3))), 8, i % 2 ? 'plasma' : 'normal'));
     G.fx.confettiBurst(p, 80, 10); sfx.explosion(2); sfx.fanfare();
     const coins = 400 + G.state.day * 80; G.progress.addCoins(coins, p); G.progress.addGems(3, p);
-    G.hud.banner(`UFO DOWN! THE COW IS SAFE! +${fmt(coins)} 🪙`, 'gold', 3);
+    G.hud.banner(`UFO DOWN! THE COW IS SAFE! +${fmt(coins)} ${ic('coin')}`, 'gold', 3);
     sdk.happytime();
     ev.data.phase = 'falling'; ev.data.fallV = 0;
     G.extraTargets.splice(G.extraTargets.indexOf(d.tgt), 1);
@@ -269,10 +270,10 @@ export class Events {
           if (w.length) { _v.subVectors(w[0], r.root.position).setY(0); const dd = _v.length(); if (dd < 0.2) w.shift(); else { r.root.position.addScaledVector(_v.normalize(), Math.min(dd, 1.6 * dt)); r.root.rotation.y = Math.atan2(_v.x, _v.z); } r.update(dt, dd > 0.2 ? 1.6 : 0); }
           else r.update(dt, 0);
           r.pose = 'clipboard';
-          G.hud.setEventTimer(`📋 Inspection: ${Math.ceil(ev.dur - ev.t)}s · crops lost ${d.lost}/2`);
+          G.hud.setEventTimer(`${ic('doc')} Inspection: ${Math.ceil(ev.dur - ev.t)}s · crops lost ${d.lost}/2`);
           if (ev.t >= ev.dur) {
             G.hud.setEventTimer(null);
-            if (d.lost <= 2) { const c = 150 + G.state.day * 60; G.progress.addCoins(c); G.progress.addGems(2); G.hud.banner(`INSPECTION PASSED: GRADE A+! +${fmt(c)} 🪙 +2 💎`, 'gold', 3); sfx.fanfare(); }
+            if (d.lost <= 2) { const c = 150 + G.state.day * 60; G.progress.addCoins(c); G.progress.addGems(2); G.hud.banner(`INSPECTION PASSED: GRADE A+! +${fmt(c)} ${ic('coin')} +2 ${ic('gem')}`, 'gold', 3); sfx.fanfare(); }
             else { G.hud.banner('INSPECTION FAILED: GRADE C-. TOBY IS DISAPPOINTED.', 'bad', 3); sfx.error(); }
             r.root.visible = false;
           }
@@ -282,7 +283,7 @@ export class Events {
           const u = d.ufo; const pen = G.world.cowPen; const cow = G.npcs.cow;
           u.rotation.y += dt * 1.5; d.lights.rotation.y -= dt * 3;
           if (u.userData.flash) { u.userData.flash = Math.max(0, u.userData.flash - dt * 6); }
-          G.hud.setBoss(d.phase === 'beam' || d.phase === 'enter' ? { name: '🛸 UFO', hp: d.tgt.hp, max: d.tgt.maxHp } : null);
+          G.hud.setBoss(d.phase === 'beam' || d.phase === 'enter' ? { name: `${ic('ufo')} UFO`, hp: d.tgt.hp, max: d.tgt.maxHp } : null);
           if (d.phase === 'enter') { _v.set(pen.x, 11, pen.z).sub(u.position); const dd = _v.length(); u.position.addScaledVector(_v.normalize(), Math.min(dd, 18 * dt)); d.beam.visible = false; if (dd < 0.5) { d.phase = 'beam'; G.npcs.cowAbducted = true; d.cowStart = cow.root.position.clone(); } }
           else if (d.phase === 'beam') {
             d.beam.visible = true; d.beam.material.opacity = 0.18 + Math.sin(G.time * 10) * 0.06;
@@ -299,7 +300,7 @@ export class Events {
           if (ev.dur === 0) G.hud.setBoss(null);
           break;
         }
-        case 'chickens': if (G.npcs.chickens.every(c => !c.free)) { ev.t = ev.dur; G.hud.toast('All chickens are home! 🐔', 'ok'); G.progress.addGems(1); } break;
+        case 'chickens': if (G.npcs.chickens.every(c => !c.free)) { ev.t = ev.dur; G.hud.toast(`All chickens are home! ${ic('chicken')}`, 'ok'); G.progress.addGems(1); } break;
       }
       if (ev.t >= ev.dur) this.end(ev, i);
     }
@@ -312,7 +313,7 @@ export class Events {
   end(ev, i) {
     this.active.splice(i, 1);
     switch (ev.id) {
-      case 'rain': this.rain = false; this.rainbow.visible = true; this.rainbowT = 30; G.hud.toast('🌈 A rainbow! Lucky day.', 'ok'); break;
+      case 'rain': this.rain = false; this.rainbow.visible = true; this.rainbowT = 30; G.hud.toast(`${ic('rainbow')} A rainbow! Lucky day.`, 'ok'); break;
       case 'heat': this.heat = false; break;
       case 'pie': { const m = G.npcs.mabel; m.rig.pose = 'idle'; m.basePose = 'idle'; G.npcs.pie.visible = false; const k = G.interactables.indexOf(ev.data.it); if (k >= 0) G.interactables.splice(k, 1); break; }
       case 'lucky': this.xpMult = 1; break;

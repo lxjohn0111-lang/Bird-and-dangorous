@@ -11,6 +11,7 @@ import { Cow } from '../models/animals.js';
 import { cloudGeo } from '../models/props.js';
 import { heightAt } from './world.js';
 import { sfx } from '../core/audio.js';
+import { ic } from '../ui/ic.js';
 
 const _v = new THREE.Vector3(), _v2 = new THREE.Vector3(), _v3 = new THREE.Vector3();
 const RX = Math.PI / 2;
@@ -440,7 +441,7 @@ export class Combat {
       case 'beehive': {
         this.explode(pos, 3, it.dmg * dm, 'normal', o);
         for (let k = 0; k < it.bees; k++) this.bees.push({ pos: pos.clone().add(_v.set(rand(-0.5, 0.5), rand(0, 1), rand(-0.5, 0.5))), vel: new THREE.Vector3(rand(-3, 3), rand(2, 5), rand(-3, 3)), t: 0, life: 14, target: null, sting: 0, dmg: it.dmg * dm });
-        G.hud.toast('🐝 BZZZZZ!', 'ok'); break;
+        G.hud.toast(`${ic('bee')} BZZZZZ!`, 'ok'); break;
       }
       case 'blackhole': {
         const c = pos.clone().setY(Math.max(3, pos.y + 2.5));

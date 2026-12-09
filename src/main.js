@@ -29,6 +29,7 @@ import { Tutorial } from './game/tutorial.js';
 import { Menus } from './ui/menus.js';
 import { pumpIcons } from './ui/icons.js';
 import { isTouchDevice, initTouch } from './ui/touch.js';
+import { ic } from './ui/ic.js';
 
 const loadFill = document.getElementById('loadFill');
 const loadTip = document.getElementById('loadTip');
@@ -103,12 +104,12 @@ async function boot() {
   const W = G.world;
   // E at Dottie's stall sells everything at once; with an empty basket it opens the seed shop
   const hasProduce = () => CROPS.some(c => (G.state.produce[c.id] || 0) > 0);
-  G.interactables.push({ pos: W.stations.market.pos, r: W.stations.market.r, label: () => (hasProduce() ? 'Sell all 🪙' : 'Seeds 🌱'), onUse: () => {
+  G.interactables.push({ pos: W.stations.market.pos, r: W.stations.market.r, label: () => (hasProduce() ? `Sell all ${ic('coin')}` : `Seeds ${ic('seed')}`), onUse: () => {
     if (!hasProduce()) { G.menus.market(); return; }
     let tot = 0; for (const c of CROPS) { const n = G.state.produce[c.id] || 0; if (n) tot += G.progress.sell(c.id, n); }
     sfx.coin(); sfx.buy();
     const at = W.stations.market.pos.clone().setY(2.2);
-    G.fx.coinBurst(at, Math.min(16, 4 + Math.ceil(tot / 15))); G.fx.floatText(at, `+${tot} 🪙`, 'coin', 1.5);
+    G.fx.coinBurst(at, Math.min(16, 4 + Math.ceil(tot / 15))); G.fx.floatText(at, `+${tot} ${ic('coin')}`, 'coin', 1.5);
     G.npcs.say('dottie', 'Thank you, sugar!', 2);
   } });
   G.interactables.push({ pos: W.stations.armory.pos, r: W.stations.armory.r, label: 'Open the Armory', onUse: () => G.menus.shop() });

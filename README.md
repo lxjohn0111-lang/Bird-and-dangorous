@@ -19,8 +19,8 @@ Everything is procedural: models, textures, sound effects and the soundtrack are
 - **17 random funny events**, including a UFO trying to abduct the cow, Grandma's pie delivery, a meteor shower, a chicken escape, a heatwave, rain, a supply drop and a market boom.
 - **Progression:**
   - XP and level-ups unlock bigger weapons.
-  - A picture tutorial with almost no words: five tiny goals (pick, plant, water, shoot, sell). Each shows an emoji, one word, progress pips and the key to press, and an arrow points at what to use. The day clock waits until it is done. Skip or replay it from the pause menu.
-  - For the first days, small emoji tips point out thirsty or ripe crops, empty soil, a full basket, Gus's order and the shop.
+  - A picture tutorial with almost no words: five tiny goals (pick, plant, water, shoot, sell). Each shows a picture, one word, progress pips and the key to press, and an arrow points at what to use. The day clock waits until it is done. Skip or replay it from the pause menu.
+  - For the first days, small picture tips point out thirsty or ripe crops, empty soil, a full basket, Gus's order and the shop.
   - Three new daily challenges every day.
   - Grandpa Gus's truck brings delivery orders.
   - 10 permanent farm upgrades.
@@ -35,7 +35,8 @@ Everything is procedural: models, textures, sound effects and the soundtrack are
   - mute setting, and cloud save through the SDK data module with a localStorage fallback
 - **Gentle difficulty curve:** small early waves, crows that nibble slowly on the first days (full appetite by day 7), sturdy crops, generous crow hitboxes, 150 starting coins and longer delivery deadlines.
 - **Starts straight into gameplay** after loading. A single click locks the mouse. Menus appear only when the player pauses or uses a shop.
-- **Desktop and mobile.** Touch controls (virtual stick, look-drag, buttons), automatic quality detection and adaptive resolution.
+- **Desktop and mobile.** Touch controls (virtual stick, look-drag, buttons), a smaller HUD on phones so more of the farm shows, automatic quality detection and adaptive resolution.
+- **Hand-drawn icons, no emoji:** every coin, crop, tool and button icon is an inline SVG drawn in the game's cartoon style, so it looks the same on every device.
 
 ## Controls
 
@@ -82,7 +83,7 @@ src/
   core/     renderer helpers, toon materials, input, procedural audio, SDK wrapper, save
   models/   procedural characters, crows, animals, crops, props, weapons and defenses
   game/     world, farm, birds, combat, defenses, air strikes, events, NPCs, progression, director
-  ui/       HUD, menus (armory, market, orders, night, perks, pause), 3D icon renderer, touch controls
+  ui/       HUD, menus (armory, market, orders, night, perks, pause), 3D icon renderer, drawn SVG icon set, touch controls
   data.js   all crops, crows, guns, explosives, defenses, strikes, upgrades and perks
 tools/      Playwright helpers for screenshots and scripted playtests, plus a model viewer
 ```

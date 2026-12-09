@@ -9,6 +9,7 @@ import { Builder, sphere, cyl, cone, capsule, rbox, box, torus } from '../models
 import { input } from '../core/input.js';
 import { sfx, setMusicMode } from '../core/audio.js';
 import { sdk } from '../core/sdk.js';
+import { ic } from '../ui/ic.js';
 
 const _v = new THREE.Vector3(), _v2 = new THREE.Vector3(), _e = new THREE.Euler(0, 0, 0, 'YXZ');
 const RX = Math.PI / 2;
@@ -65,7 +66,7 @@ export class Strikes {
   consume(id) {
     const s = G.state;
     if (!(s.strikes[id] > 0)) return false;
-    if (Math.random() < (s.perks.airmail || 0) * 0.15) { G.hud.toast('📻 Air Mail! Charge not used.', 'ok'); }
+    if (Math.random() < (s.perks.airmail || 0) * 0.15) { G.hud.toast(`${ic('radio')} Air Mail! Charge not used.`, 'ok'); }
     else s.strikes[id]--;
     G.progress.track('strike', 1);
     G.hud.refreshHotbar();

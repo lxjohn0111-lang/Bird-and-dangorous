@@ -7,6 +7,7 @@ import { ITEMS, DEFENSES } from '../data.js';
 import { buildDefense } from '../models/weapons.js';
 import { sfx } from '../core/audio.js';
 import { FIELD } from './world.js';
+import { ic } from '../ui/ic.js';
 
 const _v = new THREE.Vector3(), _v2 = new THREE.Vector3();
 const ghostOk = new THREE.MeshBasicMaterial({ color: '#5aff7a', transparent: true, opacity: 0.45, depthWrite: false });
@@ -82,7 +83,7 @@ export class Defenses {
   }
   place() {
     const id = this.ghostId;
-    if (!id) { sfx.error(); G.hud.toast('No defenses in your inventory! Buy some at the Armory 🏗️', 'warn'); return; }
+    if (!id) { sfx.error(); G.hud.toast(`No defenses in your inventory! Buy some at the Armory ${ic('hammer')}`, 'warn'); return; }
     if (!this.ghostValid) { sfx.error(); G.hud.toast(this.reason || 'Can\'t place here', 'warn'); return; }
     G.state.defInv[id]--;
     this.add(id, this.ghost.position.x, this.ghost.position.z, G.player.yaw);

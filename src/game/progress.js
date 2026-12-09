@@ -6,6 +6,7 @@ import { CROP, CROPS, BIRDS, COMBO_CALLS, MAX_LEVEL, xpForLevel, unlocksAtLevel,
 import { sfx } from '../core/audio.js';
 import { sdk } from '../core/sdk.js';
 import { saveState } from '../core/save.js';
+import { ic } from '../ui/ic.js';
 
 const CHALLENGES = [
   { id: 'kill', text: 'Poof {n} crows', stat: 'kill', n: (d) => 25 + d * 6, coins: 2, gems: 1 },
@@ -45,7 +46,7 @@ export class Progress {
     return n;
   }
   spend(n) { const s = G.state; if (s.coins < n) return false; s.coins -= n; G.hud && G.hud.bumpCoins(); return true; }
-  addGems(n, pos) { const s = G.state; s.gems += n; sfx.gem(); if (pos) G.fx.floatText(pos, `+${n} 💎`, 'gem', 1.2); G.hud && G.hud.bumpCoins(); }
+  addGems(n, pos) { const s = G.state; s.gems += n; sfx.gem(); if (pos) G.fx.floatText(pos, `+${n} ${ic('gem')}`, 'gem', 1.2); G.hud && G.hud.bumpCoins(); }
   xpMult() { const s = G.state; return (1 + (s.perks.xpboost || 0) * 0.2) * ((G.events && G.events.xpMult) || 1); }
   addXP(n) {
     const s = G.state;
@@ -164,7 +165,7 @@ export class Progress {
     const coins = Math.round(c.coins < 1 ? c.n * c.coins : c.coins * c.n);
     this.addCoins(coins); this.addGems(c.gems); this.addXP(20 + G.state.day * 5);
     sfx.fanfare();
-    G.hud && G.hud.banner(`CHALLENGE COMPLETE! +${fmt(coins)} 🪙 +${c.gems} 💎`, 'gold', 2.5);
+    G.hud && G.hud.banner(`CHALLENGE COMPLETE! +${fmt(coins)} ${ic('coin')} +${c.gems} ${ic('gem')}`, 'gold', 2.5);
   }
   newChallenges() {
     const s = G.state; const d = s.day;
@@ -211,7 +212,7 @@ export class Progress {
     this.today.delivered += moved;
     this.track('deliver', moved);
     sfx.harvest(); sfx.coin();
-    G.hud.toast(`Delivered ${moved} crops to Gus 🚚`, 'ok');
+    G.hud.toast(`Delivered ${moved} crops to Gus ${ic('truck')}`, 'ok');
     if (this.orderProgress() >= 1) this.completeOrder();
     else G.npcs && G.npcs.say('gus', pick(['Much obliged!', 'Almost there!', 'Lookin\' fresh!']));
     G.hud.refreshObjectives();
@@ -220,7 +221,7 @@ export class Progress {
     const s = G.state; const t = s.truck;
     this.addCoins(t.reward); this.addGems(t.gems); this.addXP(t.xp);
     sfx.fanfare(); sfx.horn();
-    G.hud.banner(`ORDER COMPLETE! +${fmt(t.reward)} 🪙  +${t.gems} 💎`, 'gold', 3.5);
+    G.hud.banner(`ORDER COMPLETE! +${fmt(t.reward)} ${ic('coin')}  +${t.gems} ${ic('gem')}`, 'gold', 3.5);
     G.fx.confettiBurst(G.npcs ? G.npcs.truckPos() : G.player.pos, 60, 8);
     s.stats.orders = (s.stats.orders || 0) + 1;
     s.truck = null;

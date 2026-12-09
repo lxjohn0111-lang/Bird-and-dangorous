@@ -5,6 +5,7 @@ import { G, rand, randi, pick, clamp } from './ctx.js';
 import { sfx, setMusicIntensity, setMusicMode } from '../core/audio.js';
 import { saveState } from '../core/save.js';
 import { sdk } from '../core/sdk.js';
+import { ic } from '../ui/ic.js';
 
 export class Director {
   constructor() {
@@ -102,7 +103,7 @@ export class Director {
     this.setupDay();
     G.world.setTimeOfDay(0, 0);
     setMusicMode('day');
-    G.hud.banner(`DAY ${s.day}`, 'day', 2.8, this.boss ? '⚠ BOSS DAY ⚠' : pick(['Rise and shine, farmer!', 'The crows are back...', 'Another beautiful day to defend!', 'Coffee time. Then crow time.']));
+    G.hud.banner(`DAY ${s.day}`, 'day', 2.8, this.boss ? `${ic('warn')} BOSS DAY ${ic('warn')}` : pick(['Rise and shine, farmer!', 'The crows are back...', 'Another beautiful day to defend!', 'Coffee time. Then crow time.']));
     sfx.fanfare();
     G.hud.refreshObjectives();
     saveState(s, true);

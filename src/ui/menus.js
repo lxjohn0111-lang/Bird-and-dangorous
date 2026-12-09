@@ -8,6 +8,7 @@ import { audio, sfx } from '../core/audio.js';
 import { sdk } from '../core/sdk.js';
 import { saveState, wipeSave } from '../core/save.js';
 import { iconFor } from './icons.js';
+import { ic } from './ic.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const GUN_CATS = ['All', 'Pistol', 'Revolver', 'SMG', 'Rifle', 'Marksman', 'Sniper', 'Shotgun', 'LMG', 'Minigun', 'Launcher', 'Flamethrower', 'Energy', 'Novelty'];
@@ -20,7 +21,7 @@ export class Menus {
     this.shopTab = 'guns'; this.gunCat = 'All'; this.sel = null; this.marketTab = 'sell';
     this.ctp = $('#clickToPlay');
     this.ctp.innerHTML = `<div class="ctp-box"><div class="ctp-logo">KABOOM <span>ACRES</span></div><div class="ctp-btn">CLICK TO PLAY</div>
-      <div class="ctp-keys"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 🚶 walk</span><span><span class="mouse"><i></i></span> 🐦 shoot</span><span><kbd>E</kbd> 🥕 farm</span><span><kbd>B</kbd> 🛒 shop</span></div></div>`;
+      <div class="ctp-keys"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> ${ic('walk')} walk</span><span><span class="mouse"><i></i></span> ${ic('crow')} shoot</span><span><kbd>E</kbd> ${ic('carrot')} farm</span><span><kbd>B</kbd> ${ic('cart')} shop</span></div></div>`;
     this.ctp.onclick = () => { audio.unlock(); input.lock(); };
     input.onLockChange = (locked) => this.onLock(locked);
     input.onLockError = () => { sdk.gameplayStop(); if (!this.cur) { G.paused = true; this.ctp.classList.add('show'); } };
@@ -34,7 +35,7 @@ export class Menus {
   get open() { return !!this.cur; }
   show(name, html, closable = true) {
     this.cur = name; this.closable = closable; this.openedAt = performance.now();
-    this.root.innerHTML = `<div class="menu ${name}">${closable ? '<button class="xbtn" data-act="close">✕</button>' : ''}${html}</div>`;
+    this.root.innerHTML = `<div class="menu ${name}">${closable ? `<button class="xbtn" data-act="close">${ic('close')}</button>` : ''}${html}</div>`;
     this.root.classList.add('show');
     G.paused = true; sdk.gameplayStop();
     if (input.locked) input.unlock();
@@ -98,7 +99,7 @@ export class Menus {
   // ------------------------------------------------------------ SHOP
   shop() {
     const s = G.state;
-    const tabs = [['guns', '🔫 Guns'], ['explosives', '💣 Explosives'], ['defenses', '🏗️ Defenses'], ['air', '📻 Air Support'], ['upgrades', '⬆️ Farm Upgrades'], ['specials', '💎 Specials']];
+    const tabs = [['guns', `${ic('gun')} Guns`], ['explosives', `${ic('bomb')} Explosives`], ['defenses', `${ic('hammer')} Defenses`], ['air', `${ic('radio')} Air Support`], ['upgrades', `${ic('up')} Farm Upgrades`], ['specials', `${ic('gem')} Specials`]];
     let list = [];
     if (this.shopTab === 'guns') list = GUNS.filter(g => this.gunCat === 'All' || g.cat === this.gunCat);
     if (this.shopTab === 'explosives') list = THROWABLES;
@@ -114,7 +115,7 @@ export class Menus {
         const locked = it.lvl > s.level; const owned = it.group === 'gun' && s.owned[it.id];
         const cnt = it.group === 'throwable' ? s.throwables[it.id] || 0 : it.group === 'defense' ? s.defInv[it.id] || 0 : it.group === 'strike' ? s.strikes[it.id] || 0 : 0;
         const eq = s.loadout.indexOf(it.id);
-        const tag = locked ? `<b class="lock">🔒 LV ${it.lvl}</b>` : owned ? `<b class="own">${eq >= 0 ? 'EQUIPPED ' + (eq + 1) : 'OWNED'}</b>` : `<b class="price ${s.coins >= this.priceOf(it) ? '' : 'no'}">🪙 ${fmt(this.priceOf(it))}</b>`;
+        const tag = locked ? `<b class="lock">${ic('lock')} LV ${it.lvl}</b>` : owned ? `<b class="own">${eq >= 0 ? 'EQUIPPED ' + (eq + 1) : 'OWNED'}</b>` : `<b class="price ${s.coins >= this.priceOf(it) ? '' : 'no'}">${ic('coin')} ${fmt(this.priceOf(it))}</b>`;
         return `<div class="card r-${it.rarity} ${locked ? 'locked' : ''} ${this.sel === it.id ? 'sel' : ''}" data-act="sel" data-v="${it.id}"><img data-icon="${it.id}" alt=""><div class="cn">${it.name}</div>${tag}${cnt ? `<i class="cnt">x${cnt}</i>` : ''}</div>`;
       }).join('');
       const chips = this.shopTab === 'guns' ? `<div class="chips">${GUN_CATS.map(c => `<button class="chip ${this.gunCat === c ? 'on' : ''}" data-act="cat" data-v="${c}">${c}</button>`).join('')}</div>` : '';
@@ -122,7 +123,7 @@ export class Menus {
     }
     const owned = Object.keys(s.owned).length + THROWABLES.filter(t => s.throwables[t.id] !== undefined).length + DEFENSES.filter(d => s.defInv[d.id] !== undefined || s.defPlaced.some(p => p.id === d.id)).length + STRIKES.filter(t => s.strikes[t.id] !== undefined).length;
     const scroll = this.root.querySelector('.grid') ? this.root.querySelector('.grid').scrollTop : 0;
-    this.show('shop', `<div class="mh"><div class="mt">THE ARMORY <small>${owned}/${TOTAL_DEFENSIVE_OPTIONS} ways to say "shoo"</small></div><div class="wallet"><span>🪙 ${fmt(s.coins)}</span><span>💎 ${fmt(s.gems)}</span></div></div>
+    this.show('shop', `<div class="mh"><div class="mt">THE ARMORY <small>${owned}/${TOTAL_DEFENSIVE_OPTIONS} ways to say "shoo"</small></div><div class="wallet"><span>${ic('coin')} ${fmt(s.coins)}</span><span>${ic('gem')} ${fmt(s.gems)}</span></div></div>
       <div class="tabs">${tabs.map(([k, n]) => `<button class="tab ${this.shopTab === k ? 'on' : ''}" data-act="tab" data-v="${k}">${n}</button>`).join('')}</div>${body}<div class="hint">Press <kbd>B</kbd> or <kbd>ESC</kbd> to close</div>`);
     const g = this.root.querySelector('.grid'); if (g) g.scrollTop = scroll;
   }
@@ -140,17 +141,17 @@ export class Menus {
       stats += this.statBar('Reload', 1 - it.reload / 4.5, it.reload + 's');
       stats += this.statBar('DPS', Math.log10(dps) / 4.5, fmt(dps));
       const tags = [];
-      if (it.auto) tags.push('Full-auto'); if (it.burst) tags.push(`${it.burst}-round burst`); if (it.pierce) tags.push(`Pierces ${it.pierce}`); if (it.zoom) tags.push('Scope'); if (it.burn) tags.push('🔥 Burns'); if (it.proj) tags.push(`💥 Explosive (${it.proj.radius}m)`); if (it.proj && it.proj.homing) tags.push('🎯 Homing'); if (it.beam) tags.push(`⚡ ${it.beam} beam`); if (it.chain) tags.push(`Chains ×${it.chain}`); if (it.crit) tags.push(`${Math.round(it.crit * 100)}% crit`); if (it.wind) tags.push('🌬️ Knockback'); if (it.spin) tags.push('Spin-up');
+      if (it.auto) tags.push('Full-auto'); if (it.burst) tags.push(`${it.burst}-round burst`); if (it.pierce) tags.push(`Pierces ${it.pierce}`); if (it.zoom) tags.push('Scope'); if (it.burn) tags.push(`${ic('fire')} Burns`); if (it.proj) tags.push(`${ic('boom')} Explosive (${it.proj.radius}m)`); if (it.proj && it.proj.homing) tags.push(`${ic('rocket')} Homing`); if (it.beam) tags.push(`${ic('bolt')} ${it.beam} beam`); if (it.chain) tags.push(`Chains ×${it.chain}`); if (it.crit) tags.push(`${Math.round(it.crit * 100)}% crit`); if (it.wind) tags.push(`${ic('wind')} Knockback`); if (it.spin) tags.push('Spin-up');
       extra = `<div class="tags">${tags.map(t => `<span>${t}</span>`).join('')}</div>`;
-      if (locked) btns = `<button class="big dis">🔒 Unlocks at level ${it.lvl}</button>`;
-      else if (!s.owned[it.id]) btns = `<button class="big buy ${s.coins >= price ? '' : 'dis'}" data-act="buy" data-v="${it.id}">BUY · 🪙 ${fmt(price)}</button>`;
-      else btns = `<button class="big ${s.loadout[0] === it.id ? 'dis' : ''}" data-act="equip" data-slot="0" data-v="${it.id}">${s.loadout[0] === it.id ? '✔ PRIMARY [1]' : 'EQUIP PRIMARY [1]'}</button><button class="big ${s.loadout[1] === it.id ? 'dis' : ''}" data-act="equip" data-slot="1" data-v="${it.id}">${s.loadout[1] === it.id ? '✔ SECONDARY [2]' : 'EQUIP SECONDARY [2]'}</button>`;
+      if (locked) btns = `<button class="big dis">${ic('lock')} Unlocks at level ${it.lvl}</button>`;
+      else if (!s.owned[it.id]) btns = `<button class="big buy ${s.coins >= price ? '' : 'dis'}" data-act="buy" data-v="${it.id}">BUY · ${ic('coin')} ${fmt(price)}</button>`;
+      else btns = `<button class="big ${s.loadout[0] === it.id ? 'dis' : ''}" data-act="equip" data-slot="0" data-v="${it.id}">${s.loadout[0] === it.id ? `${ic('check')} PRIMARY [1]` : 'EQUIP PRIMARY [1]'}</button><button class="big ${s.loadout[1] === it.id ? 'dis' : ''}" data-act="equip" data-slot="1" data-v="${it.id}">${s.loadout[1] === it.id ? `${ic('check')} SECONDARY [2]` : 'EQUIP SECONDARY [2]'}</button>`;
     } else {
       if (it.group === 'throwable') { stats += this.statBar('Damage', Math.log10(it.dmg) / 3.5, fmt(it.dmg)); stats += this.statBar('Radius', it.radius / 25, it.radius + 'm'); extra = `<div class="tags"><span>Pack of ${it.pack}</span><span>You own ${s.throwables[it.id] || 0}</span><span>Throw: slot 5 or <kbd>G</kbd></span></div>`; }
       if (it.group === 'defense') { if (it.dmg) stats += this.statBar('Damage', Math.log10(it.dmg) / 3, fmt(it.dmg)); if (it.range) stats += this.statBar('Range', it.range / 120, it.range + 'm'); if (it.rate) stats += this.statBar('Rate', Math.min(1, it.rate / 20), it.rate + '/s'); const placed = s.defPlaced.filter(p => p.id === it.id).length; extra = `<div class="tags"><span>In bag: ${s.defInv[it.id] || 0}</span><span>Placed: ${placed}</span><span>Place with slot 7</span></div>`; }
       if (it.group === 'strike') { stats += this.statBar('Damage', Math.log10(Math.min(it.dmg, 9999)) / 4, it.dmg > 9000 ? 'EVERYTHING' : fmt(it.dmg)); stats += this.statBar('Area', Math.min(1, it.radius / 30), it.radius > 900 ? 'Whole map' : it.radius + 'm'); extra = `<div class="tags"><span>Charges: ${s.strikes[it.id] || 0}</span><span>Use: slot 6 (radio)</span></div>`; }
-      const label = it.group === 'throwable' ? `BUY ${it.pack} · 🪙 ${fmt(price)}` : `BUY · 🪙 ${fmt(price)}`;
-      btns = locked ? `<button class="big dis">🔒 Unlocks at level ${it.lvl}</button>` : `<button class="big buy ${s.coins >= price ? '' : 'dis'}" data-act="buy" data-v="${it.id}">${label}</button>`;
+      const label = it.group === 'throwable' ? `BUY ${it.pack} · ${ic('coin')} ${fmt(price)}` : `BUY · ${ic('coin')} ${fmt(price)}`;
+      btns = locked ? `<button class="big dis">${ic('lock')} Unlocks at level ${it.lvl}</button>` : `<button class="big buy ${s.coins >= price ? '' : 'dis'}" data-act="buy" data-v="${it.id}">${label}</button>`;
     }
     return `<div class="dimg r-${it.rarity}"><img data-icon="${it.id}" alt=""></div><div class="dn">${it.name}</div><div class="dr" style="color:${R.color}">${R.name}${it.cat ? ' · ' + it.cat : ''}</div><div class="dd">${it.desc}</div>${stats}${extra}<div class="btns">${btns}</div>`;
   }
@@ -172,7 +173,7 @@ export class Menus {
     const s = G.state;
     return `<div class="upgs">${UPGRADES.map(u => { const lv = s.upgrades[u.id] || 0; const max = lv >= u.max; const lock = u.lvl > s.level; const c = this.upgCost(u);
       return `<div class="upg"><div class="ui">${u.icon}</div><div class="ut"><b>${u.name}</b><span>${u.desc}</span><div class="pips">${Array.from({ length: u.max }, (_, i) => `<i class="${i < lv ? 'on' : ''}"></i>`).join('')}</div></div>
-      ${max ? '<button class="mid dis">MAXED</button>' : lock ? `<button class="mid dis">🔒 LV ${u.lvl}</button>` : `<button class="mid buy ${s.coins >= c ? '' : 'dis'}" data-act="upg" data-v="${u.id}">🪙 ${fmt(c)}</button>`}</div>`; }).join('')}</div>`;
+      ${max ? '<button class="mid dis">MAXED</button>' : lock ? `<button class="mid dis">${ic('lock')} LV ${u.lvl}</button>` : `<button class="mid buy ${s.coins >= c ? '' : 'dis'}" data-act="upg" data-v="${u.id}">${ic('coin')} ${fmt(c)}</button>`}</div>`; }).join('')}</div>`;
   }
   buyUpgrade(id) {
     const s = G.state; const u = UPGRADES.find(x => x.id === id); const lv = s.upgrades[id] || 0;
@@ -188,26 +189,26 @@ export class Menus {
   specialsHtml() {
     const s = G.state;
     const row = (icon, name, desc, btn) => `<div class="upg"><div class="ui">${icon}</div><div class="ut"><b>${name}</b><span>${desc}</span></div>${btn}</div>`;
-    const gemBtn = (id, n) => `<button class="mid buy ${s.gems >= n ? '' : 'dis'}" data-act="special" data-v="${id}">💎 ${n}</button>`;
+    const gemBtn = (id, n) => `<button class="mid buy ${s.gems >= n ? '' : 'dis'}" data-act="special" data-v="${id}">${ic('gem')} ${n}</button>`;
     return `<div class="upgs">
-      ${row('🌟', 'Miracle Grow', 'Every planted crop becomes ripe instantly.', gemBtn('miracle', 5))}
-      ${row('📦', 'Strike Crate', 'Two random air support charges you have unlocked (or will soon).', gemBtn('crate', 4))}
-      ${row('🌱', 'Seed Bonanza', 'Ten seeds of the best crop you\'ve unlocked.', gemBtn('seeds', 3))}
-      ${row('🎁', 'Gus\'s Care Package', 'Watch a short ad: 3 random explosives + 1 random defense.', `<button class="mid ad" data-act="special" data-v="care">📺 FREE</button>`)}
-      ${row('💰', 'Lucky Wallet', 'Watch a short ad: double coins from crows for 90 seconds.', `<button class="mid ad" data-act="special" data-v="wallet">📺 FREE</button>`)}
+      ${row(ic('star'), 'Miracle Grow', 'Every planted crop becomes ripe instantly.', gemBtn('miracle', 5))}
+      ${row(ic('box'), 'Strike Crate', 'Two random air support charges you have unlocked (or will soon).', gemBtn('crate', 4))}
+      ${row(ic('seed'), 'Seed Bonanza', 'Ten seeds of the best crop you\'ve unlocked.', gemBtn('seeds', 3))}
+      ${row(ic('gift'), 'Gus\'s Care Package', 'Watch a short ad: 3 random explosives + 1 random defense.', `<button class="mid ad" data-act="special" data-v="care">${ic('tv')} FREE</button>`)}
+      ${row(ic('bag'), 'Lucky Wallet', 'Watch a short ad: double coins from crows for 90 seconds.', `<button class="mid ad" data-act="special" data-v="wallet">${ic('tv')} FREE</button>`)}
     </div><div class="hint">Earn gems from challenges, Golden Crows, bosses, orders, events and level-ups.</div>`;
   }
   async special(id) {
     const s = G.state;
     const gem = (n) => { if (s.gems < n) { sfx.error(); G.hud.toast('Not enough gems!', 'warn'); return false; } s.gems -= n; sfx.gem(); return true; };
-    if (id === 'miracle' && gem(5)) { for (const p of G.farm.plots) if (p.crop) { p.growth = 1; p.water = 1; G.farm.updateStage(p); } G.hud.toast('🌟 Everything is ripe!', 'ok'); }
-    if (id === 'crate' && gem(4)) { for (let i = 0; i < 2; i++) { const st = pick(STRIKES.filter(t => t.lvl <= s.level + 6)); s.strikes[st.id] = (s.strikes[st.id] || 0) + 1; G.hud.toast(`📻 +1 ${st.name}`, 'ok'); } }
-    if (id === 'seeds' && gem(3)) { const best = CROPS.filter(c => c.lvl <= s.level).pop(); s.seeds[best.id] = (s.seeds[best.id] || 0) + 10; G.hud.toast(`🌱 +10 ${best.name} seeds`, 'ok'); }
+    if (id === 'miracle' && gem(5)) { for (const p of G.farm.plots) if (p.crop) { p.growth = 1; p.water = 1; G.farm.updateStage(p); } G.hud.toast(`${ic('star')} Everything is ripe!`, 'ok'); }
+    if (id === 'crate' && gem(4)) { for (let i = 0; i < 2; i++) { const st = pick(STRIKES.filter(t => t.lvl <= s.level + 6)); s.strikes[st.id] = (s.strikes[st.id] || 0) + 1; G.hud.toast(`${ic('radio')} +1 ${st.name}`, 'ok'); } }
+    if (id === 'seeds' && gem(3)) { const best = CROPS.filter(c => c.lvl <= s.level).pop(); s.seeds[best.id] = (s.seeds[best.id] || 0) + 10; G.hud.toast(`${ic('seed')} +10 ${best.name} seeds`, 'ok'); }
     if (id === 'care' || id === 'wallet') {
       const ok = await sdk.rewarded();
       if (ok) {
-        if (id === 'care') { for (let i = 0; i < 3; i++) { const t = pick(THROWABLES.filter(x => x.lvl <= s.level + 4)); s.throwables[t.id] = (s.throwables[t.id] || 0) + 1; } const d = pick(DEFENSES.filter(x => x.lvl <= s.level + 2)); s.defInv[d.id] = (s.defInv[d.id] || 0) + 1; G.hud.toast(`🎁 Care package: 3 explosives + ${d.name}!`, 'ok'); }
-        else { G.events.coinMult = 2; setTimeout(() => { G.events.coinMult = 1; G.hud.toast('Lucky Wallet ended.', 'sel'); }, 90000); G.hud.toast('💰 Double coins for 90 seconds!', 'ok'); }
+        if (id === 'care') { for (let i = 0; i < 3; i++) { const t = pick(THROWABLES.filter(x => x.lvl <= s.level + 4)); s.throwables[t.id] = (s.throwables[t.id] || 0) + 1; } const d = pick(DEFENSES.filter(x => x.lvl <= s.level + 2)); s.defInv[d.id] = (s.defInv[d.id] || 0) + 1; G.hud.toast(`${ic('gift')} Care package: 3 explosives + ${d.name}!`, 'ok'); }
+        else { G.events.coinMult = 2; setTimeout(() => { G.events.coinMult = 1; G.hud.toast('Lucky Wallet ended.', 'sel'); }, 90000); G.hud.toast(`${ic('bag')} Double coins for 90 seconds!`, 'ok'); }
         sfx.fanfare();
       } else G.hud.toast('Ad not available right now.', 'warn');
     }
@@ -222,19 +223,19 @@ export class Menus {
       const rows = CROPS.filter(c => (s.produce[c.id] || 0) > 0).map(c => {
         const n = s.produce[c.id]; const price = G.progress.sellPrice(c.id);
         const need = s.truck && s.truck.items[c.id] ? Math.max(0, s.truck.items[c.id] - (s.truck.delivered[c.id] || 0)) : 0;
-        return `<div class="mrow r-${c.rarity}"><img data-icon="${c.id}" data-crop="1" alt=""><div class="mn"><b>${c.icon} ${c.name}</b><span>x${n} · 🪙 ${price} each${G.events.marketBoom === c.id ? ' <em>2× TODAY!</em>' : ''}${need ? ` · <em>Gus needs ${need}</em>` : ''}</span></div><button class="mid" data-act="sell" data-v="${c.id}" data-n="1">Sell 1</button><button class="mid buy" data-act="sell" data-v="${c.id}" data-n="all">Sell all · 🪙 ${fmt(price * n)}</button></div>`;
+        return `<div class="mrow r-${c.rarity}"><img data-icon="${c.id}" data-crop="1" alt=""><div class="mn"><b>${c.icon} ${c.name}</b><span>x${n} · ${ic('coin')} ${price} each${G.events.marketBoom === c.id ? ' <em>2× TODAY!</em>' : ''}${need ? ` · <em>Gus needs ${need}</em>` : ''}</span></div><button class="mid" data-act="sell" data-v="${c.id}" data-n="1">Sell 1</button><button class="mid buy" data-act="sell" data-v="${c.id}" data-n="all">Sell all · ${ic('coin')} ${fmt(price * n)}</button></div>`;
       }).join('');
       let total = 0, totalKeep = 0;
       for (const c of CROPS) { const n = s.produce[c.id] || 0; const need = s.truck && s.truck.items[c.id] ? Math.max(0, s.truck.items[c.id] - (s.truck.delivered[c.id] || 0)) : 0; total += n * G.progress.sellPrice(c.id); totalKeep += Math.max(0, n - need) * G.progress.sellPrice(c.id); }
-      body = rows ? `<div class="mlist">${rows}</div><div class="btns row"><button class="big buy" data-act="sellall">SELL EVERYTHING · 🪙 ${fmt(total)}</button>${s.truck && totalKeep !== total ? `<button class="big" data-act="sellall" data-keep="1">SELL (KEEP GUS'S ORDER) · 🪙 ${fmt(totalKeep)}</button>` : ''}</div>` : `<div class="empty">Nothing to sell yet! Harvest ripe crops with <kbd>E</kbd>.</div>`;
+      body = rows ? `<div class="mlist">${rows}</div><div class="btns row"><button class="big buy" data-act="sellall">SELL EVERYTHING · ${ic('coin')} ${fmt(total)}</button>${s.truck && totalKeep !== total ? `<button class="big" data-act="sellall" data-keep="1">SELL (KEEP GUS'S ORDER) · ${ic('coin')} ${fmt(totalKeep)}</button>` : ''}</div>` : `<div class="empty">Nothing to sell yet! Harvest ripe crops with <kbd>E</kbd>.</div>`;
     } else {
       body = `<div class="mlist">${CROPS.map(c => { const lock = c.lvl > s.level; const R = RARITY[c.rarity];
-        return `<div class="mrow r-${c.rarity} ${lock ? 'locked' : ''}"><img data-icon="${c.id}" data-crop="1" alt=""><div class="mn"><b>${c.icon} ${c.name} <small style="color:${R.color}">${R.name}</small></b><span>Grows in ${c.grow}s · sells 🪙 ${c.sell} · yield ${c.yield[0]}-${c.yield[1]} · owned ${s.seeds[c.id] || 0}</span></div>
-        ${lock ? `<button class="mid dis">🔒 LV ${c.lvl}</button>` : [1, 5, 10].map(n => `<button class="mid ${n === 5 ? 'buy' : ''} ${s.coins >= c.seed * n ? '' : 'dis'}" data-act="seed" data-v="${c.id}" data-n="${n}">×${n} · 🪙 ${fmt(c.seed * n)}</button>`).join('')}</div>`; }).join('')}</div>`;
+        return `<div class="mrow r-${c.rarity} ${lock ? 'locked' : ''}"><img data-icon="${c.id}" data-crop="1" alt=""><div class="mn"><b>${c.icon} ${c.name} <small style="color:${R.color}">${R.name}</small></b><span>Grows in ${c.grow}s · sells ${ic('coin')} ${c.sell} · yield ${c.yield[0]}-${c.yield[1]} · owned ${s.seeds[c.id] || 0}</span></div>
+        ${lock ? `<button class="mid dis">${ic('lock')} LV ${c.lvl}</button>` : [1, 5, 10].map(n => `<button class="mid ${n === 5 ? 'buy' : ''} ${s.coins >= c.seed * n ? '' : 'dis'}" data-act="seed" data-v="${c.id}" data-n="${n}">×${n} · ${ic('coin')} ${fmt(c.seed * n)}</button>`).join('')}</div>`; }).join('')}</div>`;
     }
     const scroll = this.root.querySelector('.mlist') ? this.root.querySelector('.mlist').scrollTop : 0;
-    this.show('market', `<div class="mh"><div class="mt">DOTTIE'S MARKET <small>"Fresh from the field, sugar!"</small></div><div class="wallet"><span>🪙 ${fmt(s.coins)}</span><span>💎 ${fmt(s.gems)}</span></div></div>
-      <div class="tabs"><button class="tab ${this.marketTab === 'sell' ? 'on' : ''}" data-act="mtab" data-v="sell">🧺 Sell Produce</button><button class="tab ${this.marketTab === 'seeds' ? 'on' : ''}" data-act="mtab" data-v="seeds">🌱 Buy Seeds</button></div>${body}<div class="hint">Press <kbd>ESC</kbd> to close</div>`);
+    this.show('market', `<div class="mh"><div class="mt">DOTTIE'S MARKET <small>"Fresh from the field, sugar!"</small></div><div class="wallet"><span>${ic('coin')} ${fmt(s.coins)}</span><span>${ic('gem')} ${fmt(s.gems)}</span></div></div>
+      <div class="tabs"><button class="tab ${this.marketTab === 'sell' ? 'on' : ''}" data-act="mtab" data-v="sell">${ic('basket')} Sell Produce</button><button class="tab ${this.marketTab === 'seeds' ? 'on' : ''}" data-act="mtab" data-v="seeds">${ic('seed')} Buy Seeds</button></div>${body}<div class="hint">Press <kbd>ESC</kbd> to close</div>`);
     const g = this.root.querySelector('.mlist'); if (g) g.scrollTop = scroll;
   }
   buySeeds(id, n) {
@@ -250,7 +251,7 @@ export class Menus {
     const s = G.state; const t = s.truck;
     if (!t) { this.show('order', `<div class="mh"><div class="mt">GUS'S DELIVERY</div></div><div class="empty">No order right now. Gus will be back tomorrow!</div>`); return; }
     const rows = Object.keys(t.items).map(id => { const c = CROP[id]; const got = Math.min(t.items[id], t.delivered[id] || 0); return `<div class="mrow"><img data-icon="${id}" data-crop="1" alt=""><div class="mn"><b>${c.icon} ${c.name}</b><span>Delivered ${got}/${t.items[id]} · you have ${s.produce[id] || 0}</span><div class="ob"><i style="width:${got / t.items[id] * 100}%"></i></div></div></div>`; }).join('');
-    this.show('order', `<div class="mh"><div class="mt">GUS'S ORDER <small>${t.days} day${t.days > 1 ? 's' : ''} left</small></div></div><div class="mlist">${rows}</div><div class="orderreward">Reward: <b>🪙 ${fmt(t.reward)}</b> · <b>💎 ${t.gems}</b> · <b>${t.xp} XP</b></div><div class="btns row"><button class="big buy" data-act="deliver">🚚 DELIVER WHAT I HAVE</button></div>`);
+    this.show('order', `<div class="mh"><div class="mt">GUS'S ORDER <small>${t.days} day${t.days > 1 ? 's' : ''} left</small></div></div><div class="mlist">${rows}</div><div class="orderreward">Reward: <b>${ic('coin')} ${fmt(t.reward)}</b> · <b>${ic('gem')} ${t.gems}</b> · <b>${t.xp} XP</b></div><div class="btns row"><button class="big buy" data-act="deliver">${ic('truck')} DELIVER WHAT I HAVE</button></div>`);
   }
 
   // ------------------------------------------------------------ NIGHT
@@ -259,17 +260,17 @@ export class Menus {
     this.orderMsg = G.progress.orderDayEnd();
     this.doubled = false;
     G.events.endAll();
-    this.show('night', `<div class="nt">🌙 NIGHT ${s.day}</div><div class="nsub">The crows have gone home. Time to count the feathers.</div>
-      <div class="nstats"><div><b>${fmt(T.kills)}</b><span>Crows poofed</span></div><div><b>${fmt(T.harvested)}</b><span>Crops harvested</span></div><div><b>x${T.bestCombo}</b><span>Best combo</span></div><div><b>${T.lost + T.stolen}</b><span>Crops lost</span></div><div class="gold"><b id="todayCoins">🪙 ${fmt(T.coins)}</b><span>Coins earned</span></div></div>
-      ${this.orderMsg ? `<div class="nmsg">🚚 ${this.orderMsg}</div>` : ''}
-      <div class="btns row"><button class="big ad" data-act="double" id="dblBtn">📺 DOUBLE TODAY'S COINS</button><button class="big buy" data-act="night2">CONTINUE ➜</button></div>`, false);
+    this.show('night', `<div class="nt">${ic('moon')} NIGHT ${s.day}</div><div class="nsub">The crows have gone home. Time to count the feathers.</div>
+      <div class="nstats"><div><b>${fmt(T.kills)}</b><span>Crows poofed</span></div><div><b>${fmt(T.harvested)}</b><span>Crops harvested</span></div><div><b>x${T.bestCombo}</b><span>Best combo</span></div><div><b>${T.lost + T.stolen}</b><span>Crops lost</span></div><div class="gold"><b id="todayCoins">${ic('coin')} ${fmt(T.coins)}</b><span>Coins earned</span></div></div>
+      ${this.orderMsg ? `<div class="nmsg">${ic('truck')} ${this.orderMsg}</div>` : ''}
+      <div class="btns row"><button class="big ad" data-act="double" id="dblBtn">${ic('tv')} DOUBLE TODAY'S COINS</button><button class="big buy" data-act="night2">CONTINUE ${ic('next')}</button></div>`, false);
     sfx.night();
     saveState(s, true);
   }
   async doubleCoins() {
     if (this.doubled) return;
     const ok = await sdk.rewarded();
-    if (ok) { this.doubled = true; const n = G.progress.today.coins; G.progress.addCoins(n); sfx.fanfare(); const b = document.getElementById('dblBtn'); if (b) { b.classList.add('dis'); b.textContent = `✔ +${fmt(n)} COINS`; } const tc = document.getElementById('todayCoins'); if (tc) tc.textContent = `🪙 ${fmt(n * 2)}`; }
+    if (ok) { this.doubled = true; const n = G.progress.today.coins; G.progress.addCoins(n); sfx.fanfare(); const b = document.getElementById('dblBtn'); if (b) { b.classList.add('dis'); b.innerHTML = `${ic('check')} +${fmt(n)} COINS`; } const tc = document.getElementById('todayCoins'); if (tc) tc.innerHTML = `${ic('coin')} ${fmt(n * 2)}`; }
     else G.hud.toast('Ad not available right now.', 'warn');
   }
   rollPerks() {
@@ -286,7 +287,7 @@ export class Menus {
     const cards = this.perkChoices.map(p => { const R = RARITY[p.rarity]; const have = s.perks[p.id] || 0;
       return `<div class="perk r-${p.rarity}" data-act="perk" data-v="${p.id}"><div class="pr" style="color:${R.color}">${R.name}</div><div class="pi">${p.icon}</div><div class="pn">${p.name}</div><div class="pd">${p.desc}</div><div class="ps">${have ? `Stack ${have} → ${have + 1}` : 'NEW'} / ${p.max}</div></div>`; }).join('');
     this.show('perks', `<div class="nt">CHOOSE A PERK</div><div class="nsub">Grandpa Gus left you something for tomorrow...</div><div class="perks">${cards || '<div class="empty">You have every perk maxed. Legend!</div>'}</div>
-      <div class="btns row"><button class="mid ${s.coins >= cost ? '' : 'dis'}" data-act="reroll" data-how="coins">🎲 Reroll · 🪙 ${fmt(cost)}</button><button class="mid ad" data-act="reroll" data-how="ad">📺 Free reroll</button>${cards ? '' : '<button class="big buy" data-act="perk" data-v="">CONTINUE</button>'}</div>`, false);
+      <div class="btns row"><button class="mid ${s.coins >= cost ? '' : 'dis'}" data-act="reroll" data-how="coins">${ic('dice')} Reroll · ${ic('coin')} ${fmt(cost)}</button><button class="mid ad" data-act="reroll" data-how="ad">${ic('tv')} Free reroll</button>${cards ? '' : '<button class="big buy" data-act="perk" data-v="">CONTINUE</button>'}</div>`, false);
   }
   async reroll(how) {
     const s = G.state; const cost = 50 + s.day * 30 * (this.rerollCount + 1);
@@ -297,7 +298,7 @@ export class Menus {
   async pickPerk(id) {
     const s = G.state;
     if (id) { s.perks[id] = (s.perks[id] || 0) + 1; sfx.levelUp(); if (id === 'featherweight') G.player.dashCharges = G.player.maxDash; }
-    this.root.innerHTML = '<div class="menu night"><div class="nt">☀️ Rise and shine...</div></div>';
+    this.root.innerHTML = `<div class="menu night"><div class="nt">${ic('sun')} Rise and shine...</div></div>`;
     await sdk.midgame();
     G.director.morning();
     this.cur = null; this.root.classList.remove('show'); this.root.innerHTML = '';
@@ -310,7 +311,7 @@ export class Menus {
   pause() {
     const s = G.state;
     this.show('pause', `<div class="nt">PAUSED</div><div class="nsub">Day ${s.day} · Level ${s.level} · ${fmt(s.stats.kills)} crows poofed</div>
-      <div class="pbtns"><button class="big buy" data-act="resume">▶ RESUME</button><button class="big" data-act="openshop">🔫 ARMORY</button><button class="big" data-act="openmarket">🛒 MARKET</button><button class="big" data-act="settings">⚙ SETTINGS</button><button class="big" data-act="help">❓ HOW TO PLAY</button><button class="big" data-act="stats">📊 STATS</button>${G.tutorial && G.tutorial.active ? '<button class="big" data-act="skiptut">⏭ SKIP TUTORIAL</button>' : '<button class="big" data-act="replaytut">🎓 REPLAY TUTORIAL</button>'}</div>`);
+      <div class="pbtns"><button class="big buy" data-act="resume">${ic('play')} RESUME</button><button class="big" data-act="openshop">${ic('gun')} ARMORY</button><button class="big" data-act="openmarket">${ic('cart')} MARKET</button><button class="big" data-act="settings">${ic('gear')} SETTINGS</button><button class="big" data-act="help">${ic('help')} HOW TO PLAY</button><button class="big" data-act="stats">${ic('chart')} STATS</button>${G.tutorial && G.tutorial.active ? `<button class="big" data-act="skiptut">${ic('next')} SKIP TUTORIAL</button>` : `<button class="big" data-act="replaytut">${ic('book')} REPLAY TUTORIAL</button>`}</div>`);
   }
   settings() {
     const st = G.state.settings;
@@ -322,7 +323,7 @@ export class Menus {
       ${sl('fov', 'Field of view', 60, 100, 1, st.fov, v => v + '°')}
       <div class="set"><span>Invert Y</span><button class="mid ${st.invertY ? 'buy' : ''}" data-act="invert">${st.invertY ? 'ON' : 'OFF'}</button></div>
       <div class="set"><span>Graphics</span>${['low', 'medium', 'high'].map(q => `<button class="mid ${st.quality === q || (st.quality === 'auto' && G.quality === q) ? 'buy' : ''}" data-act="quality" data-v="${q}">${q.toUpperCase()}</button>`).join('')}</div>
-      </div><div class="btns row"><button class="big" data-act="pause">◀ BACK</button><button class="mid danger" data-act="reset">Reset progress</button></div>`);
+      </div><div class="btns row"><button class="big" data-act="pause">${ic('back')} BACK</button><button class="mid danger" data-act="reset">Reset progress</button></div>`);
     this.root.querySelectorAll('input[data-set]').forEach(inp => inp.oninput = () => {
       const k = inp.dataset.set; const v = +inp.value; st[k] = v;
       const b = document.getElementById('sv_' + k); if (b) b.textContent = k === 'sens' ? v.toFixed(2) : k === 'fov' ? v + '°' : Math.round(v * 100) + '%';
@@ -334,17 +335,17 @@ export class Menus {
   }
   help() {
     this.show('pause', `<div class="nt">HOW TO PLAY</div><div class="helpgrid">
-      <div><b>🌱 Farm</b><span>Look at the field and press [E]: it picks ripe crops, plants seeds and waters thirsty crops. Hold [E] to do lots at once.</span></div>
-      <div><b>🐦 Defend</b><span>Crows swoop in to eat your crops in waves. Poof them with guns [1][2], explosives [5]/[G] and air support [6].</span></div>
-      <div><b>🏗️ Build</b><span>Buy defenses at the Armory and place them with [7]. Scarecrows scare, sprinklers water, turrets shoot. [X] picks them up.</span></div>
-      <div><b>🧺 Sell & deliver</b><span>Press [E] at Dottie's Market to sell everything. Fill Gus's truck orders for big rewards and gems.</span></div>
-      <div><b>⭐ Level up</b><span>XP unlocks bigger weapons, rarer crops and new defenses. Every night pick a perk.</span></div>
-      <div><b>🔥 Combos</b><span>Poof crows quickly in a row for combo bonuses. Grab landed crows [E] and throw them at their friends!</span></div>
-      </div><div class="btns row"><button class="big" data-act="pause">◀ BACK</button></div>`);
+      <div><b>${ic('seed')} Farm</b><span>Look at the field and press [E]: it picks ripe crops, plants seeds and waters thirsty crops. Hold [E] to do lots at once.</span></div>
+      <div><b>${ic('crow')} Defend</b><span>Crows swoop in to eat your crops in waves. Poof them with guns [1][2], explosives [5]/[G] and air support [6].</span></div>
+      <div><b>${ic('hammer')} Build</b><span>Buy defenses at the Armory and place them with [7]. Scarecrows scare, sprinklers water, turrets shoot. [X] picks them up.</span></div>
+      <div><b>${ic('basket')} Sell & deliver</b><span>Press [E] at Dottie's Market to sell everything. Fill Gus's truck orders for big rewards and gems.</span></div>
+      <div><b>${ic('star')} Level up</b><span>XP unlocks bigger weapons, rarer crops and new defenses. Every night pick a perk.</span></div>
+      <div><b>${ic('fire')} Combos</b><span>Poof crows quickly in a row for combo bonuses. Grab landed crows [E] and throw them at their friends!</span></div>
+      </div><div class="btns row"><button class="big" data-act="pause">${ic('back')} BACK</button></div>`);
   }
   stats() {
     const st = G.state.stats;
     const rows = [['Crows poofed', st.kills], ['Crops harvested', st.harvested], ['Coins earned', st.earned], ['Days survived', st.days], ['Best combo', 'x' + st.bestCombo], ['Bosses defeated', st.bossKills], ['Shots fired', st.shots], ['Explosives thrown', st.thrown], ['Nukes dropped', st.nukes], ['Seeds planted', st.planted], ['Orders delivered', st.orders || 0]];
-    this.show('pause', `<div class="nt">FARM STATS</div><div class="statgrid">${rows.map(([k, v]) => `<div><span>${k}</span><b>${typeof v === 'number' ? fmt(v) : v}</b></div>`).join('')}</div><div class="btns row"><button class="big" data-act="pause">◀ BACK</button></div>`);
+    this.show('pause', `<div class="nt">FARM STATS</div><div class="statgrid">${rows.map(([k, v]) => `<div><span>${k}</span><b>${typeof v === 'number' ? fmt(v) : v}</b></div>`).join('')}</div><div class="btns row"><button class="big" data-act="pause">${ic('back')} BACK</button></div>`);
   }
 }

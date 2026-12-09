@@ -7,14 +7,15 @@ import { ITEMS, CROP, CROPS, RARITY, xpForLevel, MAX_LEVEL } from '../data.js';
 import { SLOTS } from '../game/player.js';
 import { iconFor } from './icons.js';
 import { input } from '../core/input.js';
+import { ic } from './ic.js';
 
 const TOUCH_KEY = { E: 'USE', LMB: 'FIRE', '3': 'SLOT 3' };
 
 const $ = (s, r = document) => r.querySelector(s);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; };
-const SLOT_EMOJI = ['', '', '🚿', '🌱', '💣', '📻', '🔨'];
+const SLOT_ICON = ['', '', 'can', 'seed', 'bomb', 'radio', 'hammer'];
 const SLOT_NAME = ['Primary', 'Secondary', 'Watering Can', 'Seeds', 'Explosives', 'Air Support', 'Build'];
-const STRIKE_EMOJI = { drone: '🛩️', barrage: '💥', bomber: '✈️', heli: '🚁', missiles: '🚀', laser: '🔆', rail: '🛰️', nuke: '🍿' };
+const STRIKE_ICON = { drone: 'drone', barrage: 'boom', bomber: 'plane', heli: 'heli', missiles: 'rocket', laser: 'laser', rail: 'satellite', nuke: 'popcorn' };
 
 export class HUD {
   constructor() {
@@ -25,7 +26,7 @@ export class HUD {
         <div class="objectives" id="objectives"></div>
       </div>
       <div class="tc">
-        <div class="clock"><div class="day" id="dayText">DAY 1</div><div class="sunbar"><i id="sunFill"></i><span id="sunIcon">☀️</span></div><div class="wave" id="waveText">Get ready...</div></div>
+        <div class="clock"><div class="day" id="dayText">DAY 1</div><div class="sunbar"><i id="sunFill"></i><span id="sunIcon">${ic('sun')}</span></div><div class="wave" id="waveText">Get ready...</div></div>
         <div class="bossbar" id="bossBar"><div class="bossname" id="bossName">Baron von Beak</div><div class="bosshp"><i id="bossFill"></i></div></div>
         <div class="evtimer" id="evTimer"></div>
         <div class="goal" id="goal"><div class="g-ic" id="gIc"></div><div class="g-mid"><b class="g-t" id="gT"></b><div class="g-pips" id="gPips"></div></div><div class="g-key" id="gKey"></div></div>
@@ -33,13 +34,13 @@ export class HUD {
       </div>
       <div id="waypoint"><div class="wa"><svg viewBox="0 0 40 40" width="44" height="44"><path d="M5 14h17V5l14 15-14 15v-9H5z" fill="currentColor" stroke="#2b1a10" stroke-width="3" stroke-linejoin="round"/></svg></div><div class="wl"></div></div>
       <div class="tr">
-        <div class="pill coins" id="coinPill"><span class="ic">🪙</span><b id="coinText">0</b></div>
-        <div class="pill gems" id="gemPill"><span class="ic">💎</span><b id="gemText">0</b></div>
+        <div class="pill coins" id="coinPill"><span class="ic">${ic('coin')}</span><b id="coinText">0</b></div>
+        <div class="pill gems" id="gemPill"><span class="ic">${ic('gem')}</span><b id="gemText">0</b></div>
         <div class="produce" id="produceList"></div>
       </div>
       <div class="bl">
-        <div class="meter stam"><span>⚡</span><div class="bar"><i id="stamFill"></i></div></div>
-        <div class="meter water"><span>💧</span><div class="bar"><i id="waterFill"></i></div></div>
+        <div class="meter stam"><span>${ic('bolt')}</span><div class="bar"><i id="stamFill"></i></div></div>
+        <div class="meter water"><span>${ic('drop')}</span><div class="bar"><i id="waterFill"></i></div></div>
         <div class="dashpips" id="dashPips"></div>
       </div>
       <div class="br" id="ammoBox"><div class="gunname" id="gunName"></div><div class="ammo"><b id="ammoNow">0</b><span id="ammoMax">/ 0</span></div><div class="reload"><i id="reloadFill"></i></div></div>
@@ -73,7 +74,7 @@ export class HUD {
   // ------------------------------------------------------------ messages
   banner(text, cls = '', dur = 2.4, sub = '') {
     const b = this.e.banner;
-    this.e.bannerText.textContent = text; this.e.bannerSub.textContent = sub || '';
+    this.e.bannerText.innerHTML = text; this.e.bannerSub.innerHTML = sub || '';
     b.className = 'banner show ' + cls; void b.offsetWidth; b.classList.add('anim');
     this.bannerT = dur;
   }
@@ -85,7 +86,7 @@ export class HUD {
     setTimeout(() => t.remove(), 3200);
   }
   eventCard(icon, name, desc) {
-    this.e.evIcon.textContent = icon; this.e.evName.textContent = name; this.e.evDesc.textContent = desc;
+    this.e.evIcon.innerHTML = icon; this.e.evName.textContent = name; this.e.evDesc.textContent = desc;
     this.e.eventCard.className = 'eventcard show'; this.cardT = 6;
   }
   setPrompt(f) {
@@ -103,10 +104,10 @@ export class HUD {
     const k = o.icon + o.title + !!o.done + !!o.tip;
     if (this.goalKey !== k) { this.goalKey = k; e.goal.className = 'goal'; void e.goal.offsetWidth; }
     e.goal.className = 'goal show' + (o.done ? ' done' : '') + (o.tip ? ' tip' : '');
-    e.gIc.textContent = o.icon; e.gT.textContent = o.title;
-    e.gPips.innerHTML = o.pips ? o.pips.map(d => `<i class="${d ? 'on' : ''}">${o.pipIcon}</i>`).join('') : '';
-    e.gKey.innerHTML = o.key || '';
-    e.gMove.innerHTML = input.touch ? '<span class="g-stick">🕹️</span>' : '🚶<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>';
+    this.set('gIc', e.gIc, o.icon, 'innerHTML'); this.set('gT', e.gT, o.title);
+    this.set('gPips', e.gPips, o.pips ? o.pips.map(d => `<b class="${d ? 'on' : ''}">${o.pipIcon}</b>`).join('') : '', 'innerHTML');
+    this.set('gKey', e.gKey, o.key || '', 'innerHTML');
+    this.set('gMove', e.gMove, input.touch ? ic('stick', 'g-stick') : ic('walk') + '<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>', 'innerHTML');
     e.gMove.className = 'g-move' + (o.move ? ' show' : '');
   }
   hitmarker(crit, kill) {
@@ -148,13 +149,13 @@ export class HUD {
     let h = '';
     if (s.truck) {
       const t = s.truck;
-      h += `<div class="obj order"><div class="oh">🚚 GUS'S ORDER · ${t.days} day${t.days > 1 ? 's' : ''} left</div>`;
+      h += `<div class="obj order"><div class="oh">${ic('truck')} GUS'S ORDER · ${t.days} day${t.days > 1 ? 's' : ''} left</div>`;
       for (const id in t.items) { const got = Math.min(t.items[id], t.delivered[id] || 0); const have = s.produce[id] || 0; h += `<div class="oi ${got >= t.items[id] ? 'done' : ''}"><span>${CROP[id].icon} ${CROP[id].name}</span><b>${got}/${t.items[id]}</b>${got < t.items[id] && have ? `<em>(+${Math.min(have, t.items[id] - got)} ready)</em>` : ''}</div>`; }
-      h += `<div class="orw">Reward: ${fmt(t.reward)} 🪙 + ${t.gems} 💎</div></div>`;
+      h += `<div class="orw">Reward: ${fmt(t.reward)} ${ic('coin')} + ${t.gems} ${ic('gem')}</div></div>`;
     }
     if (s.tutDone && s.challenges && s.day >= 2) {
-      h += `<div class="obj chal"><div class="oh">⭐ DAILY CHALLENGES</div>`;
-      for (const c of s.challenges) h += `<div class="oc ${c.done ? 'done' : ''}"><span>${c.done ? '✔ ' : ''}${c.text}</span><div class="ob"><i style="width:${c.prog / c.n * 100}%"></i><span>${fmt(c.prog)}/${fmt(c.n)}</span></div></div>`;
+      h += `<div class="obj chal"><div class="oh">${ic('star')} DAILY CHALLENGES</div>`;
+      for (const c of s.challenges) h += `<div class="oc ${c.done ? 'done' : ''}"><span>${c.done ? ic('check') + ' ' : ''}${c.text}</span><div class="ob"><i style="width:${c.prog / c.n * 100}%"></i><span>${fmt(c.prog)}/${fmt(c.n)}</span></div></div>`;
       h += `</div>`;
     }
     if (this.last.obj !== h) { this.last.obj = h; this.e.objectives.innerHTML = h; }
@@ -171,14 +172,14 @@ export class HUD {
         if (id) { const it = ITEMS[id]; label = it.name; rar = RARITY[it.rarity].color; this.iconImg(icon, it); }
         else { icon.innerHTML = '<span class="emo dim">—</span>'; label = 'Empty'; }
       } else if (i === 3) {
-        const c = CROP[s.seedSel]; icon.innerHTML = `<span class="emo">${c ? c.icon : '🌱'}</span>`; count = c ? (s.seeds[s.seedSel] || 0) : 0; label = c ? c.name + ' seeds' : 'Seeds';
+        const c = CROP[s.seedSel]; icon.innerHTML = `<span class="emo">${c ? c.icon : ic('seed')}</span>`; count = c ? (s.seeds[s.seedSel] || 0) : 0; label = c ? c.name + ' seeds' : 'Seeds';
       } else if (i === 4) {
-        const id = p.selThrow(); if (id) { this.iconImg(icon, ITEMS[id]); count = s.throwables[id]; label = ITEMS[id].name; rar = RARITY[ITEMS[id].rarity].color; } else { icon.innerHTML = '<span class="emo dim">💣</span>'; label = 'No explosives'; }
+        const id = p.selThrow(); if (id) { this.iconImg(icon, ITEMS[id]); count = s.throwables[id]; label = ITEMS[id].name; rar = RARITY[ITEMS[id].rarity].color; } else { icon.innerHTML = `<span class="emo dim">${ic('bomb')}</span>`; label = 'No explosives'; }
       } else if (i === 5) {
-        const id = p.selStrike(); if (id) { icon.innerHTML = `<span class="emo">${STRIKE_EMOJI[ITEMS[id].mode] || '📻'}</span>`; count = s.strikes[id]; label = ITEMS[id].name; rar = RARITY[ITEMS[id].rarity].color; } else { icon.innerHTML = '<span class="emo dim">📻</span>'; label = 'No air support'; }
+        const id = p.selStrike(); if (id) { icon.innerHTML = `<span class="emo">${ic(STRIKE_ICON[ITEMS[id].mode] || 'radio')}</span>`; delete icon.dataset.k; count = s.strikes[id]; label = ITEMS[id].name; rar = RARITY[ITEMS[id].rarity].color; } else { icon.innerHTML = `<span class="emo dim">${ic('radio')}</span>`; label = 'No air support'; }
       } else if (i === 6) {
-        const id = p.selDefense(); if (id) { this.iconImg(icon, ITEMS[id]); count = s.defInv[id]; label = ITEMS[id].name; rar = RARITY[ITEMS[id].rarity].color; } else { icon.innerHTML = '<span class="emo dim">🔨</span>'; label = 'No defenses'; }
-      } else icon.innerHTML = `<span class="emo">${SLOT_EMOJI[i]}</span>`;
+        const id = p.selDefense(); if (id) { this.iconImg(icon, ITEMS[id]); count = s.defInv[id]; label = ITEMS[id].name; rar = RARITY[ITEMS[id].rarity].color; } else { icon.innerHTML = `<span class="emo dim">${ic('hammer')}</span>`; label = 'No defenses'; }
+      } else icon.innerHTML = `<span class="emo">${ic(SLOT_ICON[i])}</span>`;
       cnt.textContent = count === '' ? '' : 'x' + count;
       nm.textContent = label;
       d.style.setProperty('--rc', rar || 'rgba(255,255,255,0.25)');
@@ -186,7 +187,7 @@ export class HUD {
   }
   iconImg(container, item) {
     const key = 'i_' + item.id;
-    if (container.dataset.k === key) return;
+    if (container.dataset.k === key && container.querySelector('img')) return;
     container.dataset.k = key;
     const img = document.createElement('img'); container.innerHTML = ''; container.appendChild(img);
     iconFor(item, (url) => { img.src = url; });
@@ -203,7 +204,7 @@ export class HUD {
     this.e.strikeFill.style.width = (t / total * 100) + '%'; this.e.strikeText.textContent = t.toFixed(1) + 's';
   }
   setBoss(b) { this.extBoss = b; }
-  setEventTimer(t) { if (!t) { this.e.evTimer.className = 'evtimer'; return; } this.e.evTimer.className = 'evtimer show'; this.e.evTimer.textContent = t; }
+  setEventTimer(t) { if (!t) { this.e.evTimer.className = 'evtimer'; return; } this.e.evTimer.className = 'evtimer show'; this.e.evTimer.innerHTML = t; }
 
   // ------------------------------------------------------------ per frame
   update(dt) {
@@ -221,7 +222,7 @@ export class HUD {
     const f = d.frac;
     this.e.sunFill.style.width = (f * 100).toFixed(1) + '%';
     this.e.sunIcon.style.left = (f * 100).toFixed(1) + '%';
-    this.set('sunic', this.e.sunIcon, d.phase === 'day' ? (G.events.rain ? '🌧️' : f > 0.8 ? '🌇' : '☀️') : '🌙');
+    this.set('sunic', this.e.sunIcon, ic(d.phase === 'day' ? (G.events.rain ? 'rain' : f > 0.8 ? 'sunset' : 'sun') : 'moon'), 'innerHTML');
     let wt;
     if (G.tutorial && G.tutorial.active) wt = '';
     else if (d.phase !== 'day') wt = 'Sunset — crows heading home';
@@ -233,8 +234,8 @@ export class HUD {
     }
     this.set('wave', this.e.waveText, wt);
     // boss bar
-    const bb = G.birds.bossBird && G.birds.bossBird.alive ? { name: '👑 BARON VON BEAK', hp: G.birds.bossBird.hp, max: G.birds.bossBird.maxHp } : this.extBoss;
-    if (bb) { this.e.bossBar.classList.add('show'); this.set('bossn', this.e.bossName, bb.name); this.e.bossFill.style.width = clamp(bb.hp / bb.max * 100, 0, 100) + '%'; }
+    const bb = G.birds.bossBird && G.birds.bossBird.alive ? { name: ic('crown') + ' BARON VON BEAK', hp: G.birds.bossBird.hp, max: G.birds.bossBird.maxHp } : this.extBoss;
+    if (bb) { this.e.bossBar.classList.add('show'); this.set('bossn', this.e.bossName, bb.name, 'innerHTML'); this.e.bossFill.style.width = clamp(bb.hp / bb.max * 100, 0, 100) + '%'; }
     else this.e.bossBar.classList.remove('show');
     // meters
     this.e.stamFill.style.width = (p.stamina / p.maxStamina * 100).toFixed(1) + '%';

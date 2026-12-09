@@ -8,6 +8,7 @@ import { ITEMS, GUNS, THROWABLES, STRIKES, DEFENSES, CROP, CROPS } from '../data
 import { MAT } from '../core/materials.js';
 import { buildGun, buildGadget, buildWateringCan, buildSeedBag, buildFPArm } from '../models/weapons.js';
 import { Builder, cyl, rbox, sphere } from '../models/geo.js';
+import { ic } from '../ui/ic.js';
 
 export const SLOTS = ['gunA', 'gunB', 'can', 'seeds', 'throw', 'radio', 'build'];
 const SLEEVE = '#d8423a';
@@ -377,7 +378,7 @@ export class Player {
         for (const q of G.farm.plotsNear(hit, 1.4)) G.farm.water(q, rate);
       }
       sfx.water(true);
-    } else if (fire && this.water <= 0) { sfx.empty(); if (!this.warnT || G.time - this.warnT > 2) { this.warnT = G.time; G.hud.toast('Watering can is empty! Refill at a water pump 🚰', 'warn'); } }
+    } else if (fire && this.water <= 0) { sfx.empty(); if (!this.warnT || G.time - this.warnT > 2) { this.warnT = G.time; G.hud.toast(`Watering can is empty! Refill at a water pump ${ic('pump')}`, 'warn'); } }
     if (this.canModel) this.canModel.rotation.x += ((fire && this.water > 0 ? -0.75 : 0) - this.canModel.rotation.x) * Math.min(1, dt * 10);
     // auto refill at pumps
     const pumps = [G.world.stations.pump.pos]; if (G.world.pump2 && G.world.pump2.visible) pumps.push(G.world.pump2.position);
@@ -389,7 +390,7 @@ export class Player {
     if (!id || !(s.seeds[id] > 0)) {
       const any = CROPS.find(c => (s.seeds[c.id] || 0) > 0);
       if (any) { s.seedSel = any.id; this.refreshVM(); G.hud.refreshHotbar(); }
-      else if (pressed) { sfx.error(); G.hud.toast('Out of seeds! Buy more at Dottie\'s Market 🛒', 'warn'); }
+      else if (pressed) { sfx.error(); G.hud.toast(`Out of seeds! Buy more at Dottie's Market ${ic('cart')}`, 'warn'); }
       return;
     }
     const p = G.farm.plotFromRay(this.ray, 6);
@@ -403,7 +404,7 @@ export class Player {
   }
   throwSelected() {
     const id = this.selThrow();
-    if (!id) { sfx.error(); G.hud.toast('No explosives! Buy some at the Armory 💣', 'warn'); return; }
+    if (!id) { sfx.error(); G.hud.toast(`No explosives! Buy some at the Armory ${ic('bomb')}`, 'warn'); return; }
     if (this.throwCool > 0) return;
     this.throwCool = 0.55; this.vmThrow = 0.35;
     G.state.throwables[id]--;
@@ -429,8 +430,8 @@ export class Player {
         // one button farming: E picks, plants and waters whatever you look at
         const p = G.farm.plotFromRay(this.ray, 6);
         if (p && G.farm.isRipe(p)) f = { label: `Pick ${CROP[p.crop].icon}${p.giant ? ' GIANT!' : ''}`, key: 'E', kind: 'plot', p };
-        else if (p && !p.crop) { const sd = this.seedFor(false); f = sd ? { label: `Plant ${CROP[sd.id].icon}${sd.buy ? ` · 🪙${CROP[sd.id].seed}` : ''}`, key: 'E', kind: 'plot', p } : { label: 'Need 🪙 for seeds', key: '', kind: 'warn' }; }
-        else if (p && p.crop && p.water < 0.05 && p.growth < 1) f = { label: 'Water 💧', key: 'E', kind: 'plot', p, cls: 'warn' };
+        else if (p && !p.crop) { const sd = this.seedFor(false); f = sd ? { label: `Plant ${CROP[sd.id].icon}${sd.buy ? ` · ${ic('coin')}${CROP[sd.id].seed}` : ''}`, key: 'E', kind: 'plot', p } : { label: `Need ${ic('coin')} for seeds`, key: '', kind: 'warn' }; }
+        else if (p && p.crop && p.water < 0.05 && p.growth < 1) f = { label: `Water ${ic('drop')}`, key: 'E', kind: 'plot', p, cls: 'warn' };
         else if (p && p.crop) f = { label: `${CROP[p.crop].icon} ${Math.floor(p.growth * 100)}%`, key: '', kind: 'info' };
       }
       if (!f) {
@@ -476,7 +477,7 @@ export class Player {
     if (!p.crop) {
       const sd = this.seedFor(true);
       if (!sd) { sfx.error(); return; }
-      if (sd.buy) G.fx.floatText(p.pos.clone().setY(1.3), `-${CROP[sd.id].seed} 🪙`, 'bad', 0.8);
+      if (sd.buy) G.fx.floatText(p.pos.clone().setY(1.3), `-${CROP[sd.id].seed} ${ic('coin')}`, 'bad', 0.8);
       F.plant(p, sd.id); G.state.seeds[sd.id]--; p.water = Math.max(p.water, 0.6);
       this.vmPunch = 0.25; G.hud.refreshHotbar();
       return;
